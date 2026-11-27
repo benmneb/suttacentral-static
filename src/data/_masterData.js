@@ -252,7 +252,7 @@ async function fetchTextData(node, depth) {
     if (!translations.length) return []
     return (
       translations
-        .filter(t => t.lang === 'en' || t.is_root)
+        .filter(t => t.lang === 'en' || t.lang === 'de' || t.is_root)
         // The API names the Taishō edition "Taisho Tipitaka" on one text and nothing on the rest
         .map(t => (t.author_uid === 'sct' ? { ...t, author: SCT_NAME } : t))
       // return translations // oh no my memory 🤯
