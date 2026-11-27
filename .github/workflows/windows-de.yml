@@ -1,0 +1,116 @@
+name: Windows build with German
+
+on:
+  push:
+    branches:
+      - de
+
+jobs:
+  site:
+    name: Build site
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          android: false
+          large-packages: false
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24.3.0'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Restore fetch cache
+        uses: actions/cache/restore@v6
+        continue-on-error: true
+        with:
+          path: .cache
+          key: fetch-windows-de-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: fetch-windows-de-
+
+      - name: Build site
+        id: build
+        run: pnpm predeploy
+
+      # Each attempt saves under its own key, as a cache key can't be saved twice
+      - name: Save fetch cache
+        if: failure() && steps.build.outcome == 'failure'
+        uses: actions/cache/save@v6
+        continue-on-error: true
+        with:
+          path: .cache
+          key: fetch-windows-de-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # One file, as Windows runners fail to download the site's 241k files from an artifact
+      - name: Pack site
+        run: tar -cf site.tar _site
+
+      - name: Upload site
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-build
+          path: site.tar
+          retention-days: 1
+
+  windows:
+    name: Build Windows app
+    needs: site
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download site
+        uses: actions/download-artifact@v8
+        with:
+          name: site-build
+
+      - name: Unpack site
+        shell: bash
+        run: tar -xf site.tar && rm site.tar
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24.3.0'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: './tauri -> target'
+          key: Windows-de
+
+      - name: Build Tauri app
+        uses: tauri-apps/tauri-action@v0
+        with:
+          projectPath: ./tauri
+          tauriScript: pnpm tauri
+
+      - name: Upload app
+        uses: actions/upload-artifact@v7
+        with:
+          name: scx_app-de-windows_x64
+          path: tauri/target/release/bundle/nsis/*.exe
+          retention-days: 14
+          if-no-files-found: error
