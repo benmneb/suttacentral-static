@@ -17,6 +17,16 @@ jobs:
           android: false
           large-packages: false
 
+      # With German the texts stage outgrows the runner's 16 GB, as Node may take 16 GB of heap
+      - name: Add swap
+        run: |
+          sudo fallocate -l 16G /swapfile.ci
+          sudo chmod 600 /swapfile.ci
+          sudo mkswap /swapfile.ci
+          sudo swapon /swapfile.ci
+          free -h
+          df -h /
+
       - name: Checkout repository
         uses: actions/checkout@v7
 
