@@ -42,12 +42,18 @@ function notesHtml(to, refs) {
   )
 }
 
+const LANGUAGE_NAMES = { en: 'English', de: 'German' }
+
 function translationsHtml(to, anchor) {
-  const links = each(to.scx_translations).map(
-    trans =>
-      `<a href="/${out(to.uid)}/${out(trans.lang)}/${out(trans.author_uid)}${anchor}" hreflang="${out(langTag(trans.lang))}">${out(trans.author).trim()}</a>`
-  )
-  return `\n<p class="parallel-translations">\nEnglish:\n${links.join('\n<span aria-hidden="true">∙</span>\n')}\n</p>\n`
+  const byLang = Map.groupBy(each(to.scx_translations), trans => trans.lang)
+  const lines = [...byLang].map(([lang, translations]) => {
+    const links = translations.map(
+      trans =>
+        `<a href="/${out(to.uid)}/${out(lang)}/${out(trans.author_uid)}${anchor}" hreflang="${out(langTag(lang))}">${out(trans.author).trim()}</a>`
+    )
+    return `${LANGUAGE_NAMES[lang] ?? lang}:\n${links.join('\n<span aria-hidden="true">∙</span>\n')}`
+  })
+  return `\n<p class="parallel-translations">\n${lines.join('\n<br>\n')}\n</p>\n`
 }
 
 function itemHtml(parallel, typed) {
@@ -58,7 +64,7 @@ function itemHtml(parallel, typed) {
     ? `<span class="parallel-type" title="${typeTitle}"><span class="sr-only">${label}</span></span>`
     : '<span class="parallel-type"></span>'
 
-  // Only English and root texts are built, see `filterTranslations` in `_masterData.js`
+  // English or the root, as German is only in `scx_translations`
   const builtTrans = each(to.translations).find(
     trans => trans?.lang === 'en' || trans?.lang === to.root_lang
   )

@@ -3,7 +3,7 @@
  *
  * /api/parallels lists a parallel's translations without the segmented ones, bar its root text,
  * so DN 22 from MN 10 only has its Pāli and legacy translations, not Sujato's. The texts
- * built here have them, so each parallel gets its English ones as `scx_translations`, for a link
+ * built here have them, so each parallel gets its English and German ones as `scx_translations`, for a link
  * to each translator beside the link to its root text. A parallel to a passage only gets the
  * segmented ones, as a legacy text has no segment for its #anchor to land on.
  *
@@ -16,6 +16,9 @@
  */
 import { parallelAnchor, passageLabel } from './parallelRuns.js'
 import { formatVolpages } from './strings.js'
+
+// The translations built besides the root texts, see `filterTranslations` in `_masterData.js`
+const TRANSLATION_LANGS = ['en', 'de']
 
 const LANGUAGES = {
   pli: 'Pāli',
@@ -55,7 +58,7 @@ function indexTitles(nodes, titles = new Map()) {
 }
 
 /**
- * Gives every parallel the English translations built for it, and what's shown of it.
+ * Gives every parallel the English and German translations built for it, and what's shown of it.
  * Mutates `_parallels_data` in place, as it's shared by every page made from it.
  * @param {Object} resolve from `createLinkResolver`
  * @returns {number} how many parallels were given a translation
@@ -68,7 +71,9 @@ export function addParallelDetails(tree, resolve) {
 
   function translationsOf(uid, passage) {
     if (!byUid.has(uid)) {
-      const all = resolve.translationsIn(uid, 'en').map(t => ({
+      const all = TRANSLATION_LANGS.flatMap(lang =>
+        resolve.translationsIn(uid, lang)
+      ).map(t => ({
         lang: t.lang,
         author: t.author || t.author_uid,
         author_uid: t.author_uid,
