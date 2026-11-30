@@ -2,7 +2,9 @@
 
 The final build is 138,000+ HTML files at about 3.4gb uncompressed. This is pretty big for a static site, and the only free-tier I know for sure that can handle it is Vercel. But, to get around their free-tier [limits](https://vercel.com/docs/limits) of build time (45 mins), static file count (15,000), and total files size (100mb), the trick is to first build it somewhere other than their servers, then compress the result and upload it to Vercel for hosting
 
-Following are two options to do that. The first builds locally on your machine, and the second builds on GitHub Actions. They both then deploy to a free [Vercel account](https://vercel.com/signup) via the corresponding environment variables/secrets (see each section below)
+It can also deploy to [bunny.net](https://bunny.net), instead or as well. Its Edge Storage keeps a copy of the site in each region you pick, so a page nobody has opened lately still loads from nearby rather than from another continent. For this site that costs about $1-3 a month
+
+Following are two options to do that. The first builds locally on your machine, and the second builds on GitHub Actions. They both then deploy to a free [Vercel account](https://vercel.com/signup) and/or bunny.net, whichever has its environment variables/secrets set (see each section below)
 
 If you have set the additional environment variables, it can also upload a gzipped archive of the site build and a [Kiwix](https://kiwix.org) ZIM file of it to GitHub and/or Codeberg releases based on versioned git tags, with PGP-signed checksums
 
@@ -10,6 +12,11 @@ When using Github Actions, these releases also automatically include native apps
 
 1. After it's [running locally](DEVELOPMENT.md#running-locally), edit [`src/data/_siteMetaData.js`](src/data/_siteMetaData.js) for your instance
 1. [Create a project](https://vercel.com/new) to host it on Vercel (and add any custom domains)
+1. And/or set up two sites on [bunny.net](https://bunny.net), one for production and one for staging (previews), with the bunny CLI from `pnpm install`:
+   - `pnpm exec bunny login`, then `pnpm exec bunny sites create <name>` for each. This makes the storage zone, the pull zone and the edge rules that serve the live deploy
+   - In the dashboard, add replication regions to the production site's storage zone, one per continent you want covered. They can be added later, but not removed
+   - Add any custom domains with `pnpm exec bunny sites domains`
+   - Each deploy applies [`bunny-zone.json`](bunny-zone.json) to the site's pull zone, so its caching settings and Edge Rules come from there (see [Caching](#caching)) rather than the dashboard
 1. Choose your own destiny:
 
 ## 1. Locally
@@ -23,6 +30,9 @@ You need a `.env` file with these: (any missing vars will just skip that provide
 - `VERCEL_TOKEN` - Authentication token from Vercel dashboard (Account Settings → Tokens)
 - `VERCEL_ORG_ID` - From `.vercel/project.json` or Vercel dashboard
 - `VERCEL_PROJECT_ID` - From `.vercel/project.json` or Vercel dashboard
+- `BUNNYNET_API_KEY` - API key from the bunny.net dashboard (Account settings)
+- `BUNNY_SITE` - Name of the production site
+- `BUNNY_STAGING_SITE` - Name of the staging site
 - `GITHUB_TOKEN` - Personal access token from GitHub
 - `GITHUB_REPO` - Format: "owner/repo"
 - `CODEBERG_TOKEN` - Personal access token from Codeberg
@@ -45,7 +55,7 @@ You need a `.env` file with these: (any missing vars will just skip that provide
 
    - Script finds the git tag, creates archive and ZIM, and uploads them to GitHub/Codeberg releases
    - It also uploads `SHA256SUMS.txt` for them, signed as `SHA256SUMS.txt.asc` if gpg has the release key (otherwise unsigned, with a warning)
-   - Script deploys to Vercel production
+   - Script deploys to Vercel production and/or the bunny.net production site, under the tag's name
 
    **Or, use Dry Run mode** (for testing without uploads):
 
@@ -66,11 +76,11 @@ You need a `.env` file with these: (any missing vars will just skip that provide
 
    - Its dependencies are in `zim/`, installed by this command rather than `pnpm i`
 
-   **Or, just deploy to Vercel** (without creating a release):
+   **Or, just deploy** (without creating a release):
 
    ```bash
    pnpm deploy:prod  # production
-   pnpm deploy:dev   # preview
+   pnpm deploy:dev   # Vercel preview, bunny.net staging
    ```
 
    **And/or, build your own offline native app for your device** (without creating a release):
@@ -88,7 +98,7 @@ You need a `.env` file with these: (any missing vars will just skip that provide
 
 ## 2. Via Github Actions
 
-The `.github/workflows/` handle everything: building, archiving, building desktop apps, uploading releases to Codeberg/GitHub, and deploying to Vercel. Every build is checked by [the tests](DEVELOPMENT.md#tests), and a release that passes them publishes and deploys to production itself. One that fails waits for you to review its preview deployment, then promote it to production by simply publishing the Github release
+The `.github/workflows/` handle everything: building, archiving, building desktop apps, uploading releases to Codeberg/GitHub, and deploying to Vercel and/or bunny.net. Every build is checked by [the tests](DEVELOPMENT.md#tests), and a release that passes them publishes and deploys to production itself. One that fails waits for you to review its preview deployment, then promote it to production by simply publishing the Github release
 
 ### GitHub Secrets
 
@@ -97,6 +107,7 @@ Configure these in the repo settings (Settings → Secrets and variables → Act
 - `VERCEL_TOKEN` - Token from Vercel dashboard (Account Settings → Tokens)
 - `VERCEL_ORG_ID` - From `.vercel/project.json` or Vercel dashboard
 - `VERCEL_PROJECT_ID` - From `.vercel/project.json` or Vercel dashboard
+- `BUNNYNET_API_KEY` - API key from the bunny.net dashboard (Account settings)
 - `CODEBERG_TOKEN` - Personal access token from Codeberg (optional)
 - `CODEBERG_REPO` - Format: "owner/repo" (optional)
 - `PGP_PRIVATE_KEY` - Private key to sign release checksums (export with `gpg --armor --export-secret-keys YOUR_KEY_ID`)
@@ -109,6 +120,8 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
 
 ### GitHub Variables
 
+- `BUNNY_SITE` - Name of the bunny.net production site
+- `BUNNY_STAGING_SITE` - Name of the bunny.net staging site, for previews
 - `AUTO_DEPLOY` - Set to `false` (Settings → Secrets and variables → Actions → Variables) to stop releases deploying themselves when they pass the tests and every build succeeds, so every release waits for you to publish it. Anything else, or not set, leaves auto-deploy on
 
 ### The workflow triggers when
@@ -117,7 +130,7 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
    - Runs `pr-preview` job
    - Builds site with `pnpm predeploy`
    - Creates archive for preview deployment
-   - Deploys to Vercel preview and adds link to PR comment
+   - Deploys to Vercel preview and/or bunny.net staging and adds the links to a PR comment
    - Runs the tests, failing the PR's checks if they fail
 
 2. **Tag `v*.*.*` is pushed to main**
@@ -125,7 +138,7 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
    - If tag is on main → runs `release-draft` job:
      - Builds site with `pnpm predeploy`, then runs the tests
      - Creates archive named: `scx_archive-{version}.tar.gz`, holding a `scx_{version}` folder and a `README.txt`
-     - Deploys to Vercel preview
+     - Deploys to Vercel preview and/or bunny.net staging
      - Creates **draft** GitHub release with preview URL (initially shows "builds in progress" warning)
    - Runs `build-tauri` jobs in parallel (macOS ARM64, macOS Intel, Windows, Linux, Android ARM64, Android ARMv7):
      - Builds apps for each platform
@@ -143,7 +156,7 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
    - Creates unique preview tag (e.g., `v1.3.0-content-refresh-20251218-143022`)
    - Pushes tag to GitHub and Codeberg automatically
    - Creates archive: `scx_archive-{version}-content-refresh-{date}.tar.gz`
-   - Deploys to Vercel preview
+   - Deploys to Vercel preview and/or bunny.net staging
    - Creates **pre-release** GitHub release with preview URL (initially shows "builds in progress" warning)
    - Runs build-tauri jobs in parallel (macOS ARM64, macOS Intel, Windows, Linux, Android ARM64, Android ARMv7):
      - Builds apps for each platform
@@ -152,7 +165,7 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
    - When all builds complete it updates release body with which platforms built, and whether the tests passed
    - If the tests passed and every app and the ZIM built → promotes the pre-release to a release and runs `auto-deploy-content-refresh` (see below)
    - **Next step** otherwise: Review preview URL and uncheck "Set as a pre-release" when release shows all builds complete
-     - Publishing will automatically deploy to Vercel production and upload all assets to Codeberg releases
+     - Publishing will automatically deploy to production and upload all assets to Codeberg releases
      - Preview tag is automatically cleaned up from all remotes when published or deleted
 
 4. **Monthly schedule** (1st of month at midnight UTC)
@@ -160,12 +173,14 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
    - Automatically builds with fresh content from SuttaCentral APIs monthly
    - Creates pre-release, promoted to production if it passes the tests and every build succeeds, or for review before manual promotion if not
 
+bunny.net staging holds one preview at a time, so its preview link shows whichever build deployed there last
+
 **All the above (tag push, manual, or scheduled) automatically trigger releases and preview deployments. Those that pass the tests, with every app and the ZIM built, go on to production by themselves, and the rest wait for review.**
 
 Then, when a release passes the tests and builds, or you publish a draft release or pre-release in GitHub UI, it deploys to production (`deploy-release.yml`):
 
 - Downloads all release assets (archives + apps)
-- Deploys to Vercel production
+- Deploys to Vercel production and/or the bunny.net production site, under the release's tag name
 - Uploads all assets to Codeberg releases (if the secrets exist, otherwise skips)
 
 **Note on data fetching:** Each PR, and each release tag, fetches from SuttaCentral APIs only on its first successful build of the day (UTC). Its later runs that day reuse that data, including a tag deleted and pushed again under the same name. A build that fails saves what it fetched, so its re-run or the next push that day fetches only what's missing. Content refreshes always fetch fresh. Fresh fetches usually complete in ~4-5 minutes on GitHub's servers
@@ -323,3 +338,17 @@ gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
 ```text
 4A:4C:B7:86:C3:4C:CE:76:7D:C6:B8:D1:7B:BC:3F:F1:91:31:30:D2:59:16:E6:B8:61:AD:DF:C8:AB:9F:C0:AB
 ```
+
+## Caching
+
+The host needs these `Cache-Control` headers, for the site to load fast on repeat visits. Everything else, HTML included, keeps the host's default, so a new deploy shows at once
+
+- `public, max-age=31536000, immutable` for the files named by a hash of their content, which change name when they change:
+  - `/styles/<name>.<8 hex>.css` and `/scripts/<name>.<8 hex>.js`
+  - `/map/base.<8 hex>.svg`
+  - In `/pagefind/` and each `/pagefind-<letters>/` bundle: `fragment/*.pf_fragment`, `index/*.pf_index`, `filter/*.pf_filter` and `pagefind.<hash>.pf_meta`
+- `public, max-age=86400, stale-while-revalidate=604800` for `/images/*`
+
+On Vercel, add them as a `headers` list in `vercel.json` at the repo root, which every `vercel deploy` reads. It's kept out of `_site`, which the apps and release archives bundle
+
+On bunny.net, they're the `headerRules` in `bunny-zone.json`, which each deploy makes into Edge Rules on the site's pull zone. The bunny CLI's own rules have browsers keep every `.js` file for a day, so a third rule sets `public, max-age=0, must-revalidate` for `pagefind.js` and `pagefind-worker.js`, which aren't hashed and must match their bundle after a Pagefind update. Its `pullZone` settings turn off Smart Cache, which never caches HTML, and leave query strings out of the cache key, as no page changes with its query string

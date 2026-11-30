@@ -17,6 +17,8 @@
  *   VERCEL_TOKEN      - Authentication token for Vercel CLI
  *   VERCEL_ORG_ID     - Vercel organization/user ID
  *   VERCEL_PROJECT_ID - Vercel project ID
+ *   BUNNYNET_API_KEY  - bunny.net account API key, read by the bunny CLI
+ *   BUNNY_SITE        - bunny.net production site (name or storage zone ID)
  *   SITE_DIR          - Directory to archive (default: "_site")
  *   CI                - Set to enable CI mode (disables interactive prompts)
  *   GITHUB_ACTIONS    - Auto-set by GitHub Actions (enables CI mode)
@@ -26,7 +28,7 @@
  *     1. Create and push git tag: git tag -a v1.0.0 -m "Release notes"
  *     2. Run: `pnpm release:upload`
  *     3. Script creates archive and ZIM, signs their checksums and uploads to Codeberg/GitHub
- *     4. Script deploys to Vercel production
+ *     4. Script deploys to Vercel production and/or the bunny.net site
  *
  *   Dry run mode (testing):
  *     - Run: `pnpm release:dry`
@@ -62,6 +64,7 @@ import https from 'https'
 import { basename, join } from 'path'
 import siteMetaData from '../src/data/_siteMetaData.js'
 import { createArchive, formatBytes } from './archive.js'
+import { deployToBunny, deployToVercel, hasBunny, hasVercel } from './deploy.js'
 
 // const SOURCEHUT_TOKEN = process.env.SOURCEHUT_TOKEN
 const CODEBERG_TOKEN = process.env.CODEBERG_TOKEN
@@ -69,9 +72,6 @@ const GITHUB_TOKEN = process.env.GITHUB_TOKEN
 // const SOURCEHUT_REPO = process.env.SOURCEHUT_REPO // format: "~owner/repo"
 const CODEBERG_REPO = process.env.CODEBERG_REPO // format: "owner/repo"
 const GITHUB_REPO = process.env.GITHUB_REPO // format: "owner/repo"
-const VERCEL_TOKEN = process.env.VERCEL_TOKEN
-const VERCEL_ORG_ID = process.env.VERCEL_ORG_ID
-const VERCEL_PROJECT_ID = process.env.VERCEL_PROJECT_ID
 
 const SITE_BUILD_DIR = process.env.SITE_DIR || '_site'
 
@@ -516,31 +516,6 @@ async function uploadToGitHub(release, archivePath) {
   })
 }
 
-async function deployToVercel(isDryRun = false) {
-  const deployType = isDryRun ? 'Preview' : 'Production'
-  console.log(`Deploying to Vercel ${deployType}...`)
-
-  const prodFlag = isDryRun ? '' : '--prod'
-  const command = `npx vercel deploy --archive=tgz --cwd=_site ${prodFlag} -A "${join(process.cwd(), 'vercel.json')}" --token="${VERCEL_TOKEN}"`
-
-  try {
-    // Run deployment and capture output
-    const output = execSync(command, {
-      encoding: 'utf-8',
-      stdio: 'pipe',
-    })
-
-    // Extract deployment URL from output
-    // Vercel outputs the URL on a line by itself
-    const urlMatch = output.match(/https:\/\/[^\s]+/)
-    const deploymentUrl = urlMatch ? urlMatch[0] : null
-
-    return deploymentUrl
-  } catch (error) {
-    throw new Error(`Vercel deployment failed: ${error.message}`)
-  }
-}
-
 async function main() {
   if (isCI()) {
     console.log('🤖 Running in CI mode\n')
@@ -553,14 +528,16 @@ async function main() {
   // const hasSourcehut = SOURCEHUT_TOKEN && SOURCEHUT_REPO
   const hasCodeberg = CODEBERG_TOKEN && CODEBERG_REPO
   const hasGitHub = GITHUB_TOKEN && GITHUB_REPO
-  const hasVercel = VERCEL_TOKEN && VERCEL_ORG_ID && VERCEL_PROJECT_ID
+  const vercel = hasVercel()
+  const bunny = hasBunny(true)
 
-  // if (!DRY_RUN && !hasSourcehut && !hasCodeberg && !hasGitHub && !hasVercel) {
-  if (!DRY_RUN && !hasCodeberg && !hasGitHub && !hasVercel) {
+  // if (!DRY_RUN && !hasSourcehut && !hasCodeberg && !hasGitHub && !vercel && !bunny) {
+  if (!DRY_RUN && !hasCodeberg && !hasGitHub && !vercel && !bunny) {
     // console.log('⊘ Sourcehut not configured')
     console.log('⊘ Codeberg not configured')
     console.log('⊘ GitHub not configured')
     console.log('⊘ Vercel not configured')
+    console.log('⊘ bunny.net not configured')
     console.error('Error: At least one platform must be configured.')
     process.exit(1)
   }
@@ -575,8 +552,11 @@ async function main() {
     if (hasGitHub) console.log('✓ GitHub configured')
     else console.log('⊘ GitHub not configured (skipping)')
 
-    if (hasVercel) console.log('✓ Vercel configured')
+    if (vercel) console.log('✓ Vercel configured')
     else console.log('⊘ Vercel not configured (skipping)')
+
+    if (bunny) console.log('✓ bunny.net configured')
+    else console.log('⊘ bunny.net not configured (skipping)')
   }
 
   // Require git tag to exist (allow test tag only in dry run mode)
@@ -658,12 +638,21 @@ async function main() {
       console.log('✓ Successfully uploaded to GitHub')
     }
 
-    if (hasVercel) {
-      const vercelUrl = await deployToVercel(DRY_RUN)
+    if (vercel) {
+      const vercelUrl = deployToVercel(true)
       if (vercelUrl) {
         console.log(`✓ Successfully deployed to Vercel: ${vercelUrl}`)
       } else {
         console.log('✓ Successfully deployed to Vercel')
+      }
+    }
+
+    if (bunny) {
+      const bunnyUrl = await deployToBunny(true, tag)
+      if (bunnyUrl) {
+        console.log(`✓ Successfully deployed to bunny.net: ${bunnyUrl}`)
+      } else {
+        console.log('✓ Successfully deployed to bunny.net')
       }
     }
 

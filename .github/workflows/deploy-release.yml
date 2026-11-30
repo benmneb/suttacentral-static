@@ -1,6 +1,7 @@
 name: Deploy Release
 
-# Deploys a release's archive to Vercel production and copies the release to Codeberg.
+# Deploys a release's archive to Vercel production and/or the bunny.net site, and copies the
+# release to Codeberg.
 # Called when a release is published by hand (`deploy-published-release.yml`), and when
 # a build passes its checks (`build-preview-release.yml`) - a release published by
 # GITHUB_TOKEN doesn't trigger other workflows, so that one has to call this directly
@@ -78,7 +79,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
 
-      - name: Install dependencies (for Vercel CLI)
+      - name: Install dependencies (for Vercel and bunny CLIs)
         run: pnpm install
 
       - name: Deploy to Vercel Production
@@ -86,7 +87,23 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: npx vercel deploy --archive=tgz --cwd=_site -A "$PWD/vercel.json" --prod --token="$VERCEL_TOKEN"
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "⊘ Vercel not configured, skipping deploy"
+            exit 0
+          fi
+          npx vercel deploy --archive=tgz --cwd=_site -A "$PWD/vercel.json" --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy to bunny.net
+        env:
+          BUNNYNET_API_KEY: ${{ secrets.BUNNYNET_API_KEY }}
+          BUNNY_SITE: ${{ vars.BUNNY_SITE }}
+        run: |
+          if [ -z "$BUNNYNET_API_KEY" ] || [ -z "$BUNNY_SITE" ]; then
+            echo "⊘ bunny.net not configured, skipping deploy"
+            exit 0
+          fi
+          node tools/deploy.js prod bunny "${{ steps.release.outputs.tag }}"
 
       - name: Upload to Codeberg
         env:

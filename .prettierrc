@@ -9,6 +9,10 @@
   "plugins": ["@shopify/prettier-plugin-liquid"],
   "overrides": [
     {
+      "files": "bunny.jsonc",
+      "options": { "trailingComma": "none" }
+    },
+    {
       "files": "*.liquid",
       "options": {
         "singleQuote": false,

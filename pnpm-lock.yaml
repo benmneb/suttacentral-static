@@ -179,6 +179,9 @@ importers:
         specifier: ^0.35.5
         version: 0.35.5(@types/node@16.18.11)
     devDependencies:
+      '@bunny.net/cli':
+        specifier: ^0.23.0
+        version: 0.23.0
       '@puppeteer/browsers':
         specifier: ^3.2.6
         version: 3.2.6(yauzl@2.10.0)
@@ -287,6 +290,35 @@ packages:
   '@11ty/recursive-copy@4.0.2':
     resolution: {integrity: sha512-174nFXxL/6KcYbLYpra+q3nDbfKxLxRTNVY1atq2M1pYYiPfHse++3IFNl8mjPFsd7y2qQjxLORzIjHMjL3NDQ==}
     engines: {node: '>=18'}
+
+  '@bunny.net/cli-darwin-arm64@0.23.0':
+    resolution: {integrity: sha512-H69IyhFI1EqT7NDbvtP89Eer9/iSuzRCj6aAeGEUIWEKuG3Rxc5q9n5k9nlMAAT5dAt7oXfy0CPkdfZlaYVQPw==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@bunny.net/cli-darwin-x64@0.23.0':
+    resolution: {integrity: sha512-w/+FN6XqXX5L9dtnsSyb1a/GX99FJHbs19s8VMGMgpQP0DBF8cRSCMrD4JlADgD2m6fYIl5w8dHAplmmmIH1KA==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@bunny.net/cli-linux-arm64@0.23.0':
+    resolution: {integrity: sha512-IS6tXvZhLe5Q23+BpExDFMuEwNa+PqdcSO6QnVe99UAu629e81u4mWXDgVj4k0LF4QlLmaAOolPip4o6I2RWQw==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@bunny.net/cli-linux-x64@0.23.0':
+    resolution: {integrity: sha512-rwF+dPZ2s6KZ0bzDOcHLvNPN2Nx6GHYESmM0LEhLLr5bxy7igcPknth0NTkvfuYxxdkegxBsqrWE3bAkIFwPFg==}
+    cpu: [x64]
+    os: [linux]
+
+  '@bunny.net/cli-windows-x64@0.23.0':
+    resolution: {integrity: sha512-aht7oK8CXHPFpjjMAYzmf2x1SjiLBIHzWpVRVYltd2EiN1rV7P35FiB/g4vfey8BPam6j0HQCmOGDWW55dxzWg==}
+    cpu: [x64]
+    os: [win32]
+
+  '@bunny.net/cli@0.23.0':
+    resolution: {integrity: sha512-4WU9ZRVoxOOHEQ0GamXYVjXWSyW1nZ53fniGBMXty83kl7siQdIXDH7ScBZmkLSRtwQnYWtXgIwDjDYgD+k/8w==}
+    hasBin: true
 
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
@@ -3281,6 +3313,29 @@ snapshots:
       junk: 3.1.0
       maximatch: 0.1.0
       slash: 3.0.0
+
+  '@bunny.net/cli-darwin-arm64@0.23.0':
+    optional: true
+
+  '@bunny.net/cli-darwin-x64@0.23.0':
+    optional: true
+
+  '@bunny.net/cli-linux-arm64@0.23.0':
+    optional: true
+
+  '@bunny.net/cli-linux-x64@0.23.0':
+    optional: true
+
+  '@bunny.net/cli-windows-x64@0.23.0':
+    optional: true
+
+  '@bunny.net/cli@0.23.0':
+    optionalDependencies:
+      '@bunny.net/cli-darwin-arm64': 0.23.0
+      '@bunny.net/cli-darwin-x64': 0.23.0
+      '@bunny.net/cli-linux-arm64': 0.23.0
+      '@bunny.net/cli-linux-x64': 0.23.0
+      '@bunny.net/cli-windows-x64': 0.23.0
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:

@@ -1,0 +1,36 @@
+{
+  "pullZone": {
+    "EnableSmartCache": false,
+    "IgnoreQueryStrings": true,
+    "BlockPostRequests": true,
+    "UseStaleWhileOffline": true,
+    "UseStaleWhileUpdating": true
+  },
+  "headerRules": [
+    {
+      "name": "Cache hashed files for good",
+      "urls": [
+        "*/styles/*.css",
+        "*/scripts/*.js",
+        "*/map/base.*.svg",
+        "*.pf_fragment",
+        "*.pf_index",
+        "*.pf_filter",
+        "*.pf_meta"
+      ],
+      "headers": { "Cache-Control": "public, max-age=31536000, immutable" }
+    },
+    {
+      "name": "Cache images for a day",
+      "urls": ["*/images/*"],
+      "headers": {
+        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800"
+      }
+    },
+    {
+      "name": "Revalidate Pagefind loaders",
+      "urls": ["*/pagefind.js", "*/pagefind-worker.js"],
+      "headers": { "Cache-Control": "public, max-age=0, must-revalidate" }
+    }
+  ]
+}

@@ -16,6 +16,7 @@ node_modules
 
 # Deployment
 .vercel
+.bunny
 .dist
 .build-stats.json
 build.log

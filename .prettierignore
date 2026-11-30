@@ -7,6 +7,7 @@ package-lock.json
 pnpm-lock.yaml
 .vscode
 .vercel
+.bunny
 .cache
 src/pages/_sitemap.liquid
 src/pages/_sitemapIndex.liquid

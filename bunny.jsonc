@@ -1,0 +1,7 @@
+{
+  "sites": {
+    "dir": "_site",
+    "spa": false,
+    "keep": 0
+  }
+}
