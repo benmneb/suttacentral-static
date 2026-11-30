@@ -15,8 +15,8 @@ When using Github Actions, these releases also automatically include native apps
 1. And/or set up two sites on [bunny.net](https://bunny.net), one for production and one for staging (previews), with the bunny CLI from `pnpm install`:
    - `pnpm exec bunny login`, then `pnpm exec bunny sites create <name>` for each. This makes the storage zone, the pull zone and the edge rules that serve the live deploy
    - In the dashboard, add replication regions to the production site's storage zone, one per continent you want covered. They can be added later, but not removed
-   - Add any custom domains with `pnpm exec bunny sites domains`
-   - Each deploy applies [`bunny-zone.json`](bunny-zone.json) to the site's pull zone, so its caching settings and Edge Rules come from there (see [Caching](#caching)) rather than the dashboard
+   - Add any custom domains with `pnpm exec bunny sites domains`, and point their DNS at the pull zone's `b-cdn.net` hostname
+   - Each deploy applies [`bunny-zone.json`](bunny-zone.json) to the site's pull zone, so its caching settings and Edge Rules come from there (see [Caching](#caching)) rather than the dashboard. Its `redirects` send one domain to another, keeping the path, so change them to your own domains (or remove them)
 1. Choose your own destiny:
 
 ## 1. Locally

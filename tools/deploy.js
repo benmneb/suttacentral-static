@@ -12,7 +12,7 @@
  *   BUNNY_STAGING_SITE - bunny.net staging site, for previews
  *
  * Each bunny.net deploy first applies `bunny-zone.json` to the site's pull zone: its pull zone
- * settings, and its header rules as Edge Rules. Rules it made before that the file no longer
+ * settings, and its redirects and header rules as Edge Rules. Rules it made before that the file no longer
  * has are deleted, so the file is the whole list.
  *
  * Usage:
@@ -58,6 +58,7 @@ export function deployToVercel(prod) {
 }
 
 // Edge Rule codes, as the bunny CLI has them
+const REDIRECT = 1
 const SET_RESPONSE_HEADER = 5
 const REQUEST_URL = 0
 const MATCH_ANY = 0
@@ -107,16 +108,34 @@ export async function applyBunnyZone(site) {
   const ours = EdgeRules.filter(rule =>
     rule.Description?.startsWith(RULE_PREFIX)
   )
+  const rules = [
+    ...Object.entries(zone.redirects ?? {}).map(([from, to]) => ({
+      name: `Redirect ${from}`,
+      urls: [`*://${from}/*`],
+      actions: [
+        {
+          ActionType: REDIRECT,
+          ActionParameter1: `https://${to}{{path}}`,
+          ActionParameter2: '301',
+        },
+      ],
+    })),
+    ...(zone.headerRules ?? []).map(({ name, urls, headers }) => ({
+      name,
+      urls,
+      actions: Object.entries(headers).map(([key, value]) => ({
+        ActionType: SET_RESPONSE_HEADER,
+        ActionParameter1: key,
+        ActionParameter2: value,
+      })),
+    })),
+  ]
   const names = new Set()
 
-  for (const { name, urls, headers } of zone.headerRules) {
+  for (const { name, urls, actions } of rules) {
     const description = RULE_PREFIX + name
     names.add(description)
-    const [first, ...rest] = Object.entries(headers).map(([key, value]) => ({
-      ActionType: SET_RESPONSE_HEADER,
-      ActionParameter1: key,
-      ActionParameter2: value,
-    }))
+    const [first, ...rest] = actions
     const existing = ours.find(rule => rule.Description === description)
     await bunnyApi('POST', `/pullzone/${pullZoneId}/edgerules/addOrUpdate`, {
       ...(existing && { Guid: existing.Guid }),

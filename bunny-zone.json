@@ -6,6 +6,10 @@
     "UseStaleWhileOffline": true,
     "UseStaleWhileUpdating": true
   },
+  "redirects": {
+    "www.suttacentral.express": "suttacentral.express",
+    "www.scx.onl": "scx.onl"
+  },
   "headerRules": [
     {
       "name": "Cache hashed files for good",
@@ -18,7 +22,9 @@
         "*.pf_filter",
         "*.pf_meta"
       ],
-      "headers": { "Cache-Control": "public, max-age=31536000, immutable" }
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      }
     },
     {
       "name": "Cache images for a day",
@@ -30,7 +36,9 @@
     {
       "name": "Revalidate Pagefind loaders",
       "urls": ["*/pagefind.js", "*/pagefind-worker.js"],
-      "headers": { "Cache-Control": "public, max-age=0, must-revalidate" }
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
     }
   ]
 }
