@@ -57,7 +57,6 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
       preview_url: ${{ steps.vercel_deploy.outputs.preview_url }}
-      bunny_preview_url: ${{ steps.bunny_deploy.outputs.preview_url }}
       date: ${{ steps.date.outputs.date }}
       tag_message: ${{ steps.tag_message.outputs.message }}
       html_count: ${{ steps.size.outputs.html_count }}
@@ -234,18 +233,6 @@ jobs:
           echo "preview_url=$URL" >> $GITHUB_OUTPUT
           echo "Preview URL: $URL"
 
-      - name: Deploy to bunny.net staging
-        id: bunny_deploy
-        env:
-          BUNNYNET_API_KEY: ${{ secrets.BUNNYNET_API_KEY }}
-          BUNNY_STAGING_SITE: ${{ vars.BUNNY_STAGING_SITE }}
-        run: |
-          if [ -z "$BUNNYNET_API_KEY" ] || [ -z "$BUNNY_STAGING_SITE" ]; then
-            echo "⊘ bunny.net staging not configured, skipping preview"
-            exit 0
-          fi
-          node tools/deploy.js dev bunny "run-${{ github.run_id }}-${{ github.run_attempt }}"
-
       # One file, as Windows runners fail to download the site's 241k files from an artifact
       - name: Pack site for app builds
         run: tar -cf site.tar _site
@@ -269,7 +256,7 @@ jobs:
 
             ---
 
-            **Preview Deployment:** ${{ steps.vercel_deploy.outputs.preview_url }} ${{ steps.bunny_deploy.outputs.preview_url }}
+            **Preview Deployment:** ${{ steps.vercel_deploy.outputs.preview_url }}
 
             > ⏳ **App builds in progress.** ${{ steps.checks.outcome == 'success' && vars.AUTO_DEPLOY != 'false' && 'This release deploys itself once they all pass.' || 'Please wait for them all to finish before publishing.' }}
 
@@ -883,7 +870,7 @@ jobs:
             ${platformSection}
             ${checksLine}
 
-            **Preview Deployment:** ${{ needs.release-draft.outputs.preview_url }} ${{ needs.release-draft.outputs.bunny_preview_url }}
+            **Preview Deployment:** ${{ needs.release-draft.outputs.preview_url }}
 
             **Next Steps:**
             Not deployed automatically, as ${holdReason}.
@@ -1030,7 +1017,6 @@ jobs:
       preview_tag: ${{ steps.preview_tag.outputs.tag }}
       date: ${{ steps.date.outputs.date }}
       preview_url: ${{ steps.vercel_deploy.outputs.preview_url }}
-      bunny_preview_url: ${{ steps.bunny_deploy.outputs.preview_url }}
       html_count: ${{ steps.size.outputs.html_count }}
       total_count: ${{ steps.size.outputs.total_count }}
       archive_name: ${{ steps.archive.outputs.archive_name }}
@@ -1191,18 +1177,6 @@ jobs:
           echo "preview_url=$URL" >> $GITHUB_OUTPUT
           echo "Preview URL: $URL"
 
-      - name: Deploy to bunny.net staging
-        id: bunny_deploy
-        env:
-          BUNNYNET_API_KEY: ${{ secrets.BUNNYNET_API_KEY }}
-          BUNNY_STAGING_SITE: ${{ vars.BUNNY_STAGING_SITE }}
-        run: |
-          if [ -z "$BUNNYNET_API_KEY" ] || [ -z "$BUNNY_STAGING_SITE" ]; then
-            echo "⊘ bunny.net staging not configured, skipping preview"
-            exit 0
-          fi
-          node tools/deploy.js dev bunny "run-${{ github.run_id }}-${{ github.run_attempt }}"
-
       - name: Get archive size and file count
         id: size
         run: |
@@ -1241,7 +1215,7 @@ jobs:
 
             ---
 
-            **Preview Deployment:** ${{ steps.vercel_deploy.outputs.preview_url }} ${{ steps.bunny_deploy.outputs.preview_url }}
+            **Preview Deployment:** ${{ steps.vercel_deploy.outputs.preview_url }}
 
             > ⏳ **App builds in progress.** ${{ steps.checks.outcome == 'success' && vars.AUTO_DEPLOY != 'false' && 'This release deploys itself once they all pass.' || 'Please wait for them all to finish before publishing.' }}
 
@@ -1860,7 +1834,7 @@ jobs:
             ${platformSection}
             ${checksLine}
 
-            **Preview Deployment:** ${{ needs.content-refresh.outputs.preview_url }} ${{ needs.content-refresh.outputs.bunny_preview_url }}
+            **Preview Deployment:** ${{ needs.content-refresh.outputs.preview_url }}
 
             **Next Steps:**
             Not deployed automatically, as ${holdReason}.

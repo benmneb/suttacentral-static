@@ -12,7 +12,7 @@ When using Github Actions, these releases also automatically include native apps
 
 1. After it's [running locally](DEVELOPMENT.md#running-locally), edit [`src/data/_siteMetaData.js`](src/data/_siteMetaData.js) for your instance
 1. [Create a project](https://vercel.com/new) to host it on Vercel (and add any custom domains)
-1. And/or set up two sites on [bunny.net](https://bunny.net), one for production and one for staging (previews), with the bunny CLI from `pnpm install`:
+1. And/or set up two sites on [bunny.net](https://bunny.net), one for production and one for staging (pull request previews), with the bunny CLI from `pnpm install`:
    - `pnpm exec bunny login`, then `pnpm exec bunny sites create <name>` for each. This makes the storage zone, the pull zone and the edge rules that serve the live deploy
    - In the dashboard, add replication regions to the production site's storage zone, one per continent you want covered. They can be added later, but not removed
    - Add any custom domains with `pnpm exec bunny sites domains`, and point their DNS at the pull zone's `b-cdn.net` hostname
@@ -121,7 +121,7 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
 ### GitHub Variables
 
 - `BUNNY_SITE` - Name of the bunny.net production site
-- `BUNNY_STAGING_SITE` - Name of the bunny.net staging site, for previews
+- `BUNNY_STAGING_SITE` - Name of the bunny.net staging site, for pull request previews
 - `AUTO_DEPLOY` - Set to `false` (Settings → Secrets and variables → Actions → Variables) to stop releases deploying themselves when they pass the tests and every build succeeds, so every release waits for you to publish it. Anything else, or not set, leaves auto-deploy on
 
 ### The workflow triggers when
@@ -138,7 +138,7 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
    - If tag is on main → runs `release-draft` job:
      - Builds site with `pnpm predeploy`, then runs the tests
      - Creates archive named: `scx_archive-{version}.tar.gz`, holding a `scx_{version}` folder and a `README.txt`
-     - Deploys to Vercel preview and/or bunny.net staging
+     - Deploys to Vercel preview
      - Creates **draft** GitHub release with preview URL (initially shows "builds in progress" warning)
    - Runs `build-tauri` jobs in parallel (macOS ARM64, macOS Intel, Windows, Linux, Android ARM64, Android ARMv7):
      - Builds apps for each platform
@@ -156,7 +156,7 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
    - Creates unique preview tag (e.g., `v1.3.0-content-refresh-20251218-143022`)
    - Pushes tag to GitHub and Codeberg automatically
    - Creates archive: `scx_archive-{version}-content-refresh-{date}.tar.gz`
-   - Deploys to Vercel preview and/or bunny.net staging
+   - Deploys to Vercel preview
    - Creates **pre-release** GitHub release with preview URL (initially shows "builds in progress" warning)
    - Runs build-tauri jobs in parallel (macOS ARM64, macOS Intel, Windows, Linux, Android ARM64, Android ARMv7):
      - Builds apps for each platform
@@ -173,7 +173,7 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
    - Automatically builds with fresh content from SuttaCentral APIs monthly
    - Creates pre-release, promoted to production if it passes the tests and every build succeeds, or for review before manual promotion if not
 
-bunny.net staging holds one preview at a time, so its preview link shows whichever build deployed there last
+bunny.net staging holds one preview at a time, so its preview link shows whichever pull request deployed there last. Releases skip it, as each bunny.net deploy uploads every file and production follows soon after
 
 **All the above (tag push, manual, or scheduled) automatically trigger releases and preview deployments. Those that pass the tests, with every app and the ZIM built, go on to production by themselves, and the rest wait for review.**
 
