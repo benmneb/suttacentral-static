@@ -97,7 +97,7 @@ jobs:
       - name: Deploy to bunny.net
         env:
           BUNNYNET_API_KEY: ${{ secrets.BUNNYNET_API_KEY }}
-          BUNNY_SITE: ${{ vars.BUNNY_SITE }}
+          BUNNY_SITE: ${{ secrets.BUNNY_SITE }}
         run: |
           if [ -z "$BUNNYNET_API_KEY" ] || [ -z "$BUNNY_SITE" ]; then
             echo "⊘ bunny.net not configured, skipping deploy"

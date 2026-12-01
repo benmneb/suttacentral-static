@@ -989,7 +989,7 @@ jobs:
         id: bunny_deploy
         env:
           BUNNYNET_API_KEY: ${{ secrets.BUNNYNET_API_KEY }}
-          BUNNY_STAGING_SITE: ${{ vars.BUNNY_STAGING_SITE }}
+          BUNNY_STAGING_SITE: ${{ secrets.BUNNY_STAGING_SITE }}
         run: |
           if [ -z "$BUNNYNET_API_KEY" ] || [ -z "$BUNNY_STAGING_SITE" ]; then
             echo "⊘ bunny.net staging not configured, skipping preview"
