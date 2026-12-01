@@ -10,7 +10,7 @@ on:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
   schedule:
-    - cron: '0 0 1 * *' # Monthly on 1st at midnight UTC
+    - cron: '20 4 1 * *' # Monthly on 1st at 04:20 UTC
 
 permissions:
   contents: write

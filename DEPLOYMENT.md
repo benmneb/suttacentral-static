@@ -168,7 +168,7 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
      - Publishing will automatically deploy to production and upload all assets to Codeberg releases
      - Preview tag is automatically cleaned up from all remotes when published or deleted
 
-4. **Monthly schedule** (1st of month at midnight UTC)
+4. **Monthly schedule** (1st of month at 04:20 UTC)
    - Same as manual trigger (runs `content-refresh` job)
    - Automatically builds with fresh content from SuttaCentral APIs monthly
    - Creates pre-release, promoted to production if it passes the tests and every build succeeds, or for review before manual promotion if not
