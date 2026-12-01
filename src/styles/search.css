@@ -132,7 +132,7 @@ details#search-filters {
     margin: 0;
     padding: 0.5rem 0;
 
-    &:last-of-type {
+    &:last-of-type:not(.search-filter-options > fieldset) {
       padding-bottom: 0;
     }
   }
