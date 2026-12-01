@@ -1843,7 +1843,6 @@ jobs:
             3. Publishing will automatically:
                - Deploy the exact same build to production
                - Upload assets to Codeberg releases
-               - Clean up the preview tag from all remotes
             4. Deleting will automatically:
                - Clean up the preview tag from all remotes`}`;
 

@@ -2,16 +2,13 @@ name: Deploy Published Release
 
 on:
   release:
-    types: [published, edited, deleted]
+    types: [released, deleted]
 
 jobs:
   deploy-release:
     name: Deploy Release to Production
-    if: >
-      github.event.action == 'published' ||
-      (github.event.action == 'edited' &&
-       !github.event.release.prerelease &&
-       contains(github.event.release.tag_name, '-content-refresh-'))
+    # `released` covers a draft being published and a pre-release being promoted, but not later edits
+    if: github.event.action == 'released'
     uses: ./.github/workflows/deploy-release.yml
     with:
       release_id: '${{ github.event.release.id }}'

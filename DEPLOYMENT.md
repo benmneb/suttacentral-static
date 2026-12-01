@@ -166,7 +166,7 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
    - If the tests passed and every app and the ZIM built → promotes the pre-release to a release and runs `auto-deploy-content-refresh` (see below)
    - **Next step** otherwise: Review preview URL and uncheck "Set as a pre-release" when release shows all builds complete
      - Publishing will automatically deploy to production and upload all assets to Codeberg releases
-     - Preview tag is automatically cleaned up from all remotes when published or deleted
+     - Deleting the pre-release instead cleans up its preview tag from all remotes
 
 4. **Monthly schedule** (1st of month at 04:20 UTC)
    - Same as manual trigger (runs `content-refresh` job)
