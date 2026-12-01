@@ -15,7 +15,7 @@ jobs:
     secrets: inherit
 
   cleanup-preview-tag:
-    name: Cleanup Preview Tag
+    name: Delete Tag
     runs-on: ubuntu-latest
     if: >
       github.event.action == 'deleted' &&
@@ -28,7 +28,7 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Delete preview tag from all remotes
+      - name: Delete tag from all remotes
         env:
           CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
           CODEBERG_REPO: ${{ secrets.CODEBERG_REPO }}
@@ -36,7 +36,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          echo "Cleaning up preview tag: ${{ github.event.release.tag_name }}"
+          echo "Deleting tag: ${{ github.event.release.tag_name }}"
 
           # Delete from GitHub
           git push --delete origin ${{ github.event.release.tag_name }} || echo "⊘ GitHub tag deletion failed"
@@ -46,4 +46,4 @@ jobs:
             git push --delete https://oauth2:${CODEBERG_TOKEN}@codeberg.org/${CODEBERG_REPO} ${{ github.event.release.tag_name }} || echo "⊘ Codeberg tag deletion failed"
           fi
 
-          echo "✓ Preview tag cleanup complete"
+          echo "✓ Tag deleted"

@@ -153,7 +153,7 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
 3. **Manual trigger** (click button in GitHub Actions UI)
    - Runs `content-refresh` job
    - Builds site with `pnpm predeploy`, then runs the tests
-   - Creates unique preview tag (e.g., `v1.3.0-content-refresh-20251218-143022`)
+   - Creates a unique tag (e.g., `v1.3.0-content-refresh-20251218-143022`)
    - Pushes tag to GitHub and Codeberg automatically
    - Creates archive: `scx_archive-{version}-content-refresh-{date}.tar.gz`
    - Deploys to Vercel preview
@@ -166,7 +166,7 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
    - If the tests passed and every app and the ZIM built → promotes the pre-release to a release and runs `auto-deploy-content-refresh` (see below)
    - **Next step** otherwise: Review preview URL and uncheck "Set as a pre-release" when release shows all builds complete
      - Publishing will automatically deploy to production and upload all assets to Codeberg releases
-     - Deleting the pre-release instead cleans up its preview tag from all remotes
+     - Deleting the pre-release instead deletes its tag from all remotes
 
 4. **Monthly schedule** (1st of month at 04:20 UTC)
    - Same as manual trigger (runs `content-refresh` job)

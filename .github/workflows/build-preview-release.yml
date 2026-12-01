@@ -1118,14 +1118,14 @@ jobs:
           echo "timestamp=$TIMESTAMP" >> $GITHUB_OUTPUT
           echo "Timestamp: $TIMESTAMP"
 
-      - name: Create preview tag
+      - name: Create tag
         id: preview_tag
         run: |
           TAG="${{ steps.version.outputs.tag }}-content-refresh-${{ steps.timestamp.outputs.timestamp }}"
           echo "tag=$TAG" >> $GITHUB_OUTPUT
-          echo "Preview tag: $TAG"
+          echo "Tag: $TAG"
 
-      - name: Push preview tag to all remotes
+      - name: Push tag to all remotes
         env:
           CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
           CODEBERG_REPO: ${{ secrets.CODEBERG_REPO }}
@@ -1223,7 +1223,7 @@ jobs:
             - Date: ${{ steps.date.outputs.date }}
             - Trigger: ${{ github.event_name == 'schedule' && 'Monthly scheduled build' || 'Manual trigger' }}
             - Version: ${{ steps.version.outputs.version }}
-            - Preview Tag: ${{ steps.preview_tag.outputs.tag }}
+            - Tag: ${{ steps.preview_tag.outputs.tag }}
             - Files: ${{ steps.size.outputs.html_count }} HTML files (${{ steps.size.outputs.total_count }} total)
           files: .dist/${{ steps.archive.outputs.archive_name }}
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -1816,7 +1816,7 @@ jobs:
             - Date: ${{ needs.content-refresh.outputs.date }}
             - Trigger: ${{ needs.content-refresh.outputs.trigger }}
             - Version: ${{ needs.content-refresh.outputs.version }}
-            - Preview Tag: ${{ needs.content-refresh.outputs.preview_tag }}
+            - Tag: ${{ needs.content-refresh.outputs.preview_tag }}
             - Files: ${{ needs.content-refresh.outputs.html_count }} HTML files (${{ needs.content-refresh.outputs.total_count }} total)
             - Archive size: ${{ needs.content-refresh.outputs.archive_size || 'n/a' }}
             - ZIM size: ${{ needs.build-zim-content-refresh.outputs.zim_size || 'n/a' }}
@@ -1844,7 +1844,7 @@ jobs:
                - Deploy the exact same build to production
                - Upload assets to Codeberg releases
             4. Deleting will automatically:
-               - Clean up the preview tag from all remotes`}`;
+               - Delete its tag from all remotes`}`;
 
             await github.rest.repos.updateRelease({
               owner: context.repo.owner,
