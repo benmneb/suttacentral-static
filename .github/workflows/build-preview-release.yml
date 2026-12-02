@@ -260,7 +260,7 @@ jobs:
 
             ---
 
-            **Preview Deployment:** ${{ steps.vercel_deploy.outputs.preview_url }}
+            ${{ steps.vercel_deploy.outputs.preview_url && format('**Preview Deployment:** {0}', steps.vercel_deploy.outputs.preview_url) || '' }}
 
             > ⏳ **App builds in progress.** ${{ steps.checks.outcome == 'success' && vars.AUTO_DEPLOY != 'false' && 'This release deploys itself once they all pass.' || 'Please wait for them all to finish before publishing.' }}
 
@@ -717,7 +717,12 @@ jobs:
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const checksLine = checksPassed
               ? `**Build checks:** ✅ [Passed](${runUrl})`
-              : `**Build checks:** ❌ [Failed](${runUrl}) - see the "Check build" step, and review the preview before publishing`;
+              : `**Build checks:** ❌ [Failed](${runUrl}) - see the "Check build" step, and review the build before publishing`;
+            const previewUrl = '${{ needs.release-draft.outputs.preview_url }}';
+            const previewLine = previewUrl ? `\n\n**Preview Deployment:** ${previewUrl}` : '';
+            const reviewStep = previewUrl
+              ? 'Review the preview deployment above'
+              : 'Review the archive below, served locally as its README.txt says';
             const fetchFailures = '${{ needs.release-draft.outputs.fetch_failures }}';
             const fetchFailuresLine = fetchFailures && fetchFailures !== 'n/a' ? `\n  - ${fetchFailures}` : '';
             const tagMessage = `${{ needs.release-draft.outputs.tag_message }}`;
@@ -872,13 +877,11 @@ jobs:
             ---
 
             ${platformSection}
-            ${checksLine}
-
-            **Preview Deployment:** ${{ needs.release-draft.outputs.preview_url }}
+            ${checksLine}${previewLine}
 
             **Next Steps:**
             Not deployed automatically, as ${holdReason}.
-            1. Review the preview deployment above
+            1. ${reviewStep}
             2. If satisfied, edit this release and click "Publish release" to deploy to production
             3. Publishing will automatically:
                - Deploy the exact same build to production
@@ -1221,7 +1224,7 @@ jobs:
 
             ---
 
-            **Preview Deployment:** ${{ steps.vercel_deploy.outputs.preview_url }}
+            ${{ steps.vercel_deploy.outputs.preview_url && format('**Preview Deployment:** {0}', steps.vercel_deploy.outputs.preview_url) || '' }}
 
             > ⏳ **App builds in progress.** ${{ steps.checks.outcome == 'success' && vars.AUTO_DEPLOY != 'false' && 'This release deploys itself once they all pass.' || 'Please wait for them all to finish before publishing.' }}
 
@@ -1683,7 +1686,12 @@ jobs:
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const checksLine = checksPassed
               ? `**Build checks:** ✅ [Passed](${runUrl})`
-              : `**Build checks:** ❌ [Failed](${runUrl}) - see the "Check build" step, and review the preview before publishing`;
+              : `**Build checks:** ❌ [Failed](${runUrl}) - see the "Check build" step, and review the build before publishing`;
+            const previewUrl = '${{ needs.content-refresh.outputs.preview_url }}';
+            const previewLine = previewUrl ? `\n\n**Preview Deployment:** ${previewUrl}` : '';
+            const reviewStep = previewUrl
+              ? 'Review the preview deployment above'
+              : 'Review the archive below, served locally as its README.txt says';
             const fetchFailures = '${{ needs.content-refresh.outputs.fetch_failures }}';
             const fetchFailuresLine = fetchFailures && fetchFailures !== 'n/a' ? `\n  - ${fetchFailures}` : '';
             const platformsAvailable = '${{ steps.platforms.outputs.platforms_available }}' === 'true';
@@ -1838,13 +1846,11 @@ jobs:
             ---
 
             ${platformSection}
-            ${checksLine}
-
-            **Preview Deployment:** ${{ needs.content-refresh.outputs.preview_url }}
+            ${checksLine}${previewLine}
 
             **Next Steps:**
             Not deployed automatically, as ${holdReason}.
-            1. Review the preview deployment above
+            1. ${reviewStep}
             2. If satisfied, edit this release and uncheck "Set as a pre-release" to promote to production
             3. Publishing will automatically:
                - Deploy the exact same build to production
