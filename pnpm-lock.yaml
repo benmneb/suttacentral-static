@@ -180,8 +180,8 @@ importers:
         version: 0.35.5(@types/node@16.18.11)
     devDependencies:
       '@bunny.net/cli':
-        specifier: ^0.23.0
-        version: 0.23.0
+        specifier: ^0.24.0
+        version: 0.24.0
       '@puppeteer/browsers':
         specifier: ^3.2.6
         version: 3.2.6(yauzl@2.10.0)
@@ -291,33 +291,33 @@ packages:
     resolution: {integrity: sha512-174nFXxL/6KcYbLYpra+q3nDbfKxLxRTNVY1atq2M1pYYiPfHse++3IFNl8mjPFsd7y2qQjxLORzIjHMjL3NDQ==}
     engines: {node: '>=18'}
 
-  '@bunny.net/cli-darwin-arm64@0.23.0':
-    resolution: {integrity: sha512-H69IyhFI1EqT7NDbvtP89Eer9/iSuzRCj6aAeGEUIWEKuG3Rxc5q9n5k9nlMAAT5dAt7oXfy0CPkdfZlaYVQPw==}
+  '@bunny.net/cli-darwin-arm64@0.24.0':
+    resolution: {integrity: sha512-CVuZWeIPONFVtlw4w0nMWXpmbQvcfHPFGsl23d+oFExMzfWW8e4YESAeEBBZnWE19ZrnAL46kLmk1EmWcOXh1g==}
     cpu: [arm64]
     os: [darwin]
 
-  '@bunny.net/cli-darwin-x64@0.23.0':
-    resolution: {integrity: sha512-w/+FN6XqXX5L9dtnsSyb1a/GX99FJHbs19s8VMGMgpQP0DBF8cRSCMrD4JlADgD2m6fYIl5w8dHAplmmmIH1KA==}
+  '@bunny.net/cli-darwin-x64@0.24.0':
+    resolution: {integrity: sha512-r23rinTnkSDHozvQACVulVK/kHdrWowObGqfJFbKxQtwvdobkta2v75/LbY0AZ2QSnfdO6M4+yg+N45/+Lktew==}
     cpu: [x64]
     os: [darwin]
 
-  '@bunny.net/cli-linux-arm64@0.23.0':
-    resolution: {integrity: sha512-IS6tXvZhLe5Q23+BpExDFMuEwNa+PqdcSO6QnVe99UAu629e81u4mWXDgVj4k0LF4QlLmaAOolPip4o6I2RWQw==}
+  '@bunny.net/cli-linux-arm64@0.24.0':
+    resolution: {integrity: sha512-QW4yxbJvHurWCteMWaoEL7q5Olp0+Inh9j9GYrLVFbcPCRDl87xSVk86cOZ1zY6eiK6zBMsqZu4ClyBlOtn2hQ==}
     cpu: [arm64]
     os: [linux]
 
-  '@bunny.net/cli-linux-x64@0.23.0':
-    resolution: {integrity: sha512-rwF+dPZ2s6KZ0bzDOcHLvNPN2Nx6GHYESmM0LEhLLr5bxy7igcPknth0NTkvfuYxxdkegxBsqrWE3bAkIFwPFg==}
+  '@bunny.net/cli-linux-x64@0.24.0':
+    resolution: {integrity: sha512-ArfueaXqorw4T+RMffxSBZQBB5GZRIUAUlalrC01gAVeX56f/wua+dwIWHqRgDF47YULUIN6HGkNFtRR6kCjGg==}
     cpu: [x64]
     os: [linux]
 
-  '@bunny.net/cli-windows-x64@0.23.0':
-    resolution: {integrity: sha512-aht7oK8CXHPFpjjMAYzmf2x1SjiLBIHzWpVRVYltd2EiN1rV7P35FiB/g4vfey8BPam6j0HQCmOGDWW55dxzWg==}
+  '@bunny.net/cli-windows-x64@0.24.0':
+    resolution: {integrity: sha512-hU90EI/Yf4zabhsEt5RmCWZAeA2AGXXyvCIQi363NjSGFrAK0W56XWzvuvTZv/xiCO2ab+6bPVvirR4dO9Dhlw==}
     cpu: [x64]
     os: [win32]
 
-  '@bunny.net/cli@0.23.0':
-    resolution: {integrity: sha512-4WU9ZRVoxOOHEQ0GamXYVjXWSyW1nZ53fniGBMXty83kl7siQdIXDH7ScBZmkLSRtwQnYWtXgIwDjDYgD+k/8w==}
+  '@bunny.net/cli@0.24.0':
+    resolution: {integrity: sha512-Fbv8ED2jnx0fB18lQshb2nj/bD7EnclSaTNHNBHwXiPcp/G8CLpZEWfppZdFlp7dIK5OeI8SQUzavgWNvE5yQw==}
     hasBin: true
 
   '@cspotcode/source-map-support@0.8.1':
@@ -3314,28 +3314,28 @@ snapshots:
       maximatch: 0.1.0
       slash: 3.0.0
 
-  '@bunny.net/cli-darwin-arm64@0.23.0':
+  '@bunny.net/cli-darwin-arm64@0.24.0':
     optional: true
 
-  '@bunny.net/cli-darwin-x64@0.23.0':
+  '@bunny.net/cli-darwin-x64@0.24.0':
     optional: true
 
-  '@bunny.net/cli-linux-arm64@0.23.0':
+  '@bunny.net/cli-linux-arm64@0.24.0':
     optional: true
 
-  '@bunny.net/cli-linux-x64@0.23.0':
+  '@bunny.net/cli-linux-x64@0.24.0':
     optional: true
 
-  '@bunny.net/cli-windows-x64@0.23.0':
+  '@bunny.net/cli-windows-x64@0.24.0':
     optional: true
 
-  '@bunny.net/cli@0.23.0':
+  '@bunny.net/cli@0.24.0':
     optionalDependencies:
-      '@bunny.net/cli-darwin-arm64': 0.23.0
-      '@bunny.net/cli-darwin-x64': 0.23.0
-      '@bunny.net/cli-linux-arm64': 0.23.0
-      '@bunny.net/cli-linux-x64': 0.23.0
-      '@bunny.net/cli-windows-x64': 0.23.0
+      '@bunny.net/cli-darwin-arm64': 0.24.0
+      '@bunny.net/cli-darwin-x64': 0.24.0
+      '@bunny.net/cli-linux-arm64': 0.24.0
+      '@bunny.net/cli-linux-x64': 0.24.0
+      '@bunny.net/cli-windows-x64': 0.24.0
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
