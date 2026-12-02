@@ -144,13 +144,12 @@ export async function applyBunnyZone(site) {
       ...first,
       ExtraActions: rest,
       TriggerMatchingType: MATCH_ANY,
-      Triggers: [
-        {
-          Type: REQUEST_URL,
-          PatternMatches: urls,
-          PatternMatchingType: MATCH_ANY,
-        },
-      ],
+      // The API takes at most 5 patterns per trigger
+      Triggers: Array.from({ length: Math.ceil(urls.length / 5) }, (_, i) => ({
+        Type: REQUEST_URL,
+        PatternMatches: urls.slice(i * 5, i * 5 + 5),
+        PatternMatchingType: MATCH_ANY,
+      })),
     })
   }
 
