@@ -18,7 +18,7 @@
  * Usage:
  *   `pnpm deploy:prod` - production
  *   `pnpm deploy:dev`  - Vercel preview and bunny.net staging
- *   `node tools/deploy.js <prod|dev> [vercel|bunny] [deploy ID]` - one host, as CI does
+ *   `node tools/deploy.js <prod|dev> [vercel|bunny|all] [deploy ID]` - one host or each, as CI does; a named host that isn't configured is skipped
  */
 import { execFileSync, execSync } from 'child_process'
 import { appendFileSync, readFileSync } from 'fs'
@@ -203,6 +203,13 @@ async function main() {
   const vercel = only !== 'bunny' && hasVercel()
   const bunny = only !== 'vercel' && hasBunny(prod)
 
+  if ((only === 'vercel' && !vercel) || (only === 'bunny' && !bunny)) {
+    console.log(
+      `⊘ ${only === 'vercel' ? 'Vercel' : 'bunny.net'} not configured (skipping)`
+    )
+    return
+  }
+
   if (!vercel && !bunny) {
     console.error('Error: Neither Vercel nor bunny.net is configured.')
     process.exit(1)
@@ -213,13 +220,15 @@ async function main() {
       const url = deployToVercel(prod)
       setOutputUrl(url)
       console.log(`✓ Deployed to Vercel${url ? `: ${url}` : ''}`)
-    } else if (!only) console.log('⊘ Vercel not configured (skipping)')
+    } else if (only !== 'bunny')
+      console.log('⊘ Vercel not configured (skipping)')
 
     if (bunny) {
       const url = await deployToBunny(prod, deployId)
       setOutputUrl(url)
       console.log(`✓ Deployed to bunny.net${url ? `: ${url}` : ''}`)
-    } else if (!only) console.log('⊘ bunny.net not configured (skipping)')
+    } else if (only !== 'vercel')
+      console.log('⊘ bunny.net not configured (skipping)')
   } catch (error) {
     console.error('\n✗ Error:', error.message)
     process.exit(1)

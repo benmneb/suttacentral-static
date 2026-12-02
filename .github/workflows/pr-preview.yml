@@ -1,0 +1,99 @@
+name: Pull Request Preview
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  pr-preview:
+    name: Pull Request Preview
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24.3.0'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Get date
+        id: day
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      # A PR's later runs that day reuse its first fetch, or what a failed run fetched
+      - name: Restore fetch cache
+        id: fetch-cache
+        uses: actions/cache/restore@v6
+        continue-on-error: true
+        with:
+          path: .cache
+          key: fetch-${{ github.job }}-${{ steps.day.outputs.day }}
+          restore-keys: fetch-${{ github.job }}-${{ steps.day.outputs.day }}-
+
+      - name: Build site
+        id: build
+        run: pnpm predeploy
+
+      - name: Save daily fetch cache
+        if: steps.fetch-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        continue-on-error: true
+        with:
+          path: .cache
+          key: fetch-${{ github.job }}-${{ steps.day.outputs.day }}
+
+      # Each attempt saves under its own key, as a cache key can't be saved twice
+      - name: Save fetch cache
+        if: failure() && steps.build.outcome == 'failure'
+        uses: actions/cache/save@v6
+        continue-on-error: true
+        with:
+          path: .cache
+          key: fetch-${{ github.job }}-${{ steps.day.outputs.day }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Create archive for preview
+        run: pnpm release:dry nozim
+
+      - name: Deploy to Vercel Preview
+        id: vercel_preview
+        continue-on-error: true
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: node tools/deploy.js dev vercel
+
+      - name: Deploy to bunny.net staging
+        id: bunny_deploy
+        env:
+          BUNNYNET_API_KEY: ${{ secrets.BUNNYNET_API_KEY }}
+          BUNNY_STAGING_SITE: ${{ secrets.BUNNY_STAGING_SITE }}
+        run: node tools/deploy.js dev bunny "run-${{ github.run_id }}-${{ github.run_attempt }}"
+
+      - name: Comment PR with preview URL
+        uses: actions/github-script@v9
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '## Preview Deployment\n\n🚀 Preview is ready: ${{ steps.vercel_preview.outputs.preview_url }} ${{ steps.bunny_deploy.outputs.preview_url }}'
+            })
+
+      - name: Check build
+        run: pnpm test

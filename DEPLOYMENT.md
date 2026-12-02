@@ -126,50 +126,38 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
 
 ### The workflow triggers when
 
-1. **Pull request to main** (opened/updated/reopened)
-   - Runs `pr-preview` job
+1. **Pull request to main** (opened/updated/reopened), in `pr-preview.yml`
    - Builds site with `pnpm predeploy`
    - Creates archive for preview deployment
    - Deploys to Vercel preview and/or bunny.net staging and adds the links to a PR comment
    - Runs the tests, failing the PR's checks if they fail
 
+Tag pushes, manual triggers and the monthly schedule all run the same jobs in `build-preview-release.yml`:
+
+- `prepare` names the release, and picks the commit every later job builds
+- `build` builds the site with `pnpm predeploy`, runs the tests, creates the archive (`scx_archive-{version}.tar.gz`, holding a `scx_{version}` folder and a `README.txt`), deploys a Vercel preview, and creates the GitHub release (initially showing a "builds in progress" note)
+- `build-apps` jobs run in parallel (macOS ARM64, macOS Intel, Windows, Linux, Android ARM64, Android ARMv7), attaching `.dmg`, `.exe`, `.AppImage`, `.apk` to the release
+- `build-zim` runs in parallel, attaching `scx_archive-{version}.zim`
+- `finalize` attaches `SHA256SUMS.txt` for the archives and apps, PGP-signed, and updates the release body with which platforms built, and whether the tests passed
+- If the tests passed and every app and the ZIM built → `auto-deploy` runs (see below), which publishes the release once the site is deployed
+
 2. **Tag `v*.*.*` is pushed to main**
-   - Runs `check-tag` job to verify tag is on main branch
-   - If tag is on main → runs `release-draft` job:
-     - Builds site with `pnpm predeploy`, then runs the tests
-     - Creates archive named: `scx_archive-{version}.tar.gz`, holding a `scx_{version}` folder and a `README.txt`
-     - Deploys to Vercel preview
-     - Creates **draft** GitHub release with preview URL (initially shows "builds in progress" warning)
-   - Runs `build-tauri` jobs in parallel (macOS ARM64, macOS Intel, Windows, Linux, Android ARM64, Android ARMv7):
-     - Builds apps for each platform
-     - Attaches `.dmg`, `.exe`, `.AppImage`, `.apk` to the draft release
-   - Runs `build-zim` job in parallel, attaching `scx_archive-{version}.zim` to the draft release
-   - Runs `sign-release` job to attach `SHA256SUMS.txt` for the archives and apps, PGP-signed
-   - Runs `finalize-release` job when all builds complete to update release body with which platforms built, and whether the tests passed
-   - If the tests passed and every app and the ZIM built → runs `auto-deploy` (see below), which publishes the release once the site is deployed
-   - **Next step** otherwise: Review the preview URL (Vercel only) or the archive, and publish when release shows all builds complete
-   - If tag is NOT on main → skips draft release creation
+   - Builds the tagged commit, as `{version}` (eg `1.3.0`)
+   - Creates a **draft** GitHub release
+   - **Next step** if it didn't deploy itself: Review the preview URL (Vercel only) or the archive, and publish when release shows all builds complete
+   - If tag is NOT on main → skips the release
 
 3. **Manual trigger** (click button in GitHub Actions UI)
-   - Runs `content-refresh` job
-   - Builds site with `pnpm predeploy`, then runs the tests
-   - Creates a unique tag (e.g., `v1.3.0-content-refresh-20251218-143022`)
-   - Pushes tag to GitHub and Codeberg automatically
-   - Creates archive: `scx_archive-{version}-content-refresh-{date}.tar.gz`
-   - Deploys to Vercel preview
-   - Creates **pre-release** GitHub release with preview URL (initially shows "builds in progress" warning)
-   - Runs build-tauri jobs in parallel (macOS ARM64, macOS Intel, Windows, Linux, Android ARM64, Android ARMv7):
-     - Builds apps for each platform
-     - Attaches `.dmg`, `.exe`, `.AppImage`, `.apk` to the pre-release
-   - Runs `build-zim-content-refresh` job in parallel, attaching `scx_archive-{version}-content-refresh-{date}.zim`
-   - When all builds complete it updates release body with which platforms built, and whether the tests passed
-   - If the tests passed and every app and the ZIM built → runs `auto-deploy-content-refresh` (see below), which promotes the pre-release to a release once the site is deployed
-   - **Next step** otherwise: Review the preview URL (Vercel only) or the archive, and uncheck "Set as a pre-release" when release shows all builds complete
+   - Builds main as it is when the run starts
+   - Creates a unique tag (e.g., `v1.3.0-content-refresh-20251218-143022`), pushed to GitHub and Codeberg once the site builds
+   - Uses `{version}-content-refresh-{date}` as the version in the asset names
+   - Creates a **pre-release** GitHub release
+   - **Next step** if it didn't deploy itself: Review the preview URL (Vercel only) or the archive, and uncheck "Set as a pre-release" when release shows all builds complete
      - Publishing will automatically deploy to production and upload all assets to Codeberg releases
      - Deleting the pre-release instead deletes its tag from all remotes
 
 4. **Monthly schedule** (1st of month at 04:20 UTC)
-   - Same as manual trigger (runs `content-refresh` job)
+   - Same as manual trigger
    - Automatically builds with fresh content from SuttaCentral APIs monthly
    - Creates pre-release, promoted to production if it passes the tests and every build succeeds, or for review before manual promotion if not
 
@@ -250,9 +238,8 @@ The workflow is designed to gracefully handle situations where some platform bui
 
 **Automatic graceful degradation:**
 
-- If any Tauri build fails, the workflow continues (doesn't stop)
-- `sign-release` job runs and signs whatever artifacts exist (skips if all builds failed)
-- `finalize-release` job runs and updates the release body to show which platforms succeeded
+- If any app build fails, the workflow continues (doesn't stop)
+- `finalize` job signs whatever artifacts exist (skips if all builds failed) and updates the release body to show which platforms succeeded
 - Release is marked with a warning showing available vs. missing platforms
 
 **Example scenarios:**
@@ -267,15 +254,12 @@ If a build fails, can try again to add it to the existing release:
 
 1. Go to the workflow run in GitHub Actions
 2. Click "Re-run failed jobs" to rebuild only the failed platform(s)
-3. Wait for the failed build(s) to complete (artifacts upload to the same release)
-4. Find the `sign-release` job and click ⋮ → "Re-run job" (one click)
-5. The `finalize-release` job automatically reruns as well
-6. Checksums regenerate to include all current artifacts
-7. Release body updates to show the newly available platforms
+3. The failed build(s) upload to the same release, then `finalize` reruns by itself
+4. Checksums regenerate to include all current artifacts
+5. Release body updates to show the newly available platforms
 
 **Important notes:**
 
-- You only need to click "Re-run job" once (on `sign-release`)
 - The release body automatically updates - old warnings are replaced, not appended
 - No need to rerun the expensive 1+ hour site build
 - This works for both tag-based releases and content-refresh releases

@@ -7,7 +7,7 @@
  * Writes numbers to `.build-stats.json`.
  *
  * After the build, `tools/buildStats.js` reads that file plus Pagefind's own manifest and
- * writes formatted values to `$GITHUB_OUTPUT`. Every value falls back to `n/a`
+ * hands formatted values to CI. Every value falls back to `n/a`
  * and nothing here ever throws or exits non-zero, so stats can't break a build.
  *
  */
