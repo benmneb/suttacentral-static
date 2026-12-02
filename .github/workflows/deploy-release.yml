@@ -136,46 +136,60 @@ jobs:
             exit 0
           fi
 
-          # Create release on Codeberg
-          RELEASE_DATA=$(jq '{tag_name: .tag_name, name: .name, body: .body}' release.json)
+          API="https://codeberg.org/api/v1/repos/$CODEBERG_REPO"
+          TAG="${{ steps.release.outputs.tag }}"
 
-          echo "Creating Codeberg release for ${{ steps.release.outputs.tag }}..."
-          CODEBERG_RELEASE=$(curl -s -X POST \
-            -H "Authorization: token $CODEBERG_TOKEN" \
-            -H "Content-Type: application/json" \
-            -d "$RELEASE_DATA" \
-            "https://codeberg.org/api/v1/repos/$CODEBERG_REPO/releases")
+          # Found on a re-run, so only the missing assets upload
+          CODEBERG_RELEASE=$(curl -s -H "Authorization: token $CODEBERG_TOKEN" "$API/releases/tags/$TAG")
+          RELEASE_ID=$(echo "$CODEBERG_RELEASE" | jq -r '.id // empty' 2>/dev/null || true)
 
-          # Check if release was created successfully
-          RELEASE_ID=$(echo "$CODEBERG_RELEASE" | jq -r '.id')
+          if [ -n "$RELEASE_ID" ]; then
+            echo "✓ Found Codeberg release (ID: $RELEASE_ID)"
+          else
+            echo "Creating Codeberg release for $TAG..."
+            CODEBERG_RELEASE=$(curl -s -X POST \
+              -H "Authorization: token $CODEBERG_TOKEN" \
+              -H "Content-Type: application/json" \
+              -d "$(jq '{tag_name: .tag_name, name: .name, body: .body}' release.json)" \
+              "$API/releases")
+            RELEASE_ID=$(echo "$CODEBERG_RELEASE" | jq -r '.id // empty' 2>/dev/null || true)
 
-          if [ "$RELEASE_ID" = "null" ] || [ -z "$RELEASE_ID" ]; then
-            echo "✗ Failed to create Codeberg release"
-            echo "Response: $CODEBERG_RELEASE"
-            exit 1
+            if [ -z "$RELEASE_ID" ]; then
+              echo "✗ Failed to create Codeberg release"
+              echo "Response: $CODEBERG_RELEASE"
+              exit 1
+            fi
+            echo "✓ Created Codeberg release (ID: $RELEASE_ID)"
           fi
 
-          echo "✓ Created Codeberg release (ID: $RELEASE_ID)"
+          EXISTING=$(echo "$CODEBERG_RELEASE" | jq -r '.assets[]?.name')
+          FAILED=0
 
-          # Upload all assets to Codeberg
           for asset in .assets/*; do
-            if [ -f "$asset" ]; then
-              asset_name=$(basename "$asset")
-              echo "Uploading $asset_name to Codeberg..."
-              UPLOAD_RESPONSE=$(curl -s -X POST \
-                -H "Authorization: token $CODEBERG_TOKEN" \
-                -H "Content-Type: multipart/form-data" \
-                -F "attachment=@$asset" \
-                "https://codeberg.org/api/v1/repos/$CODEBERG_REPO/releases/$RELEASE_ID/assets?name=$asset_name")
+            [ -f "$asset" ] || continue
+            asset_name=$(basename "$asset")
+            if echo "$EXISTING" | grep -qxF "$asset_name"; then
+              echo "⊘ $asset_name already on Codeberg"
+              continue
+            fi
+            echo "Uploading $asset_name to Codeberg..."
+            UPLOAD_RESPONSE=$(curl -s -X POST \
+              -H "Authorization: token $CODEBERG_TOKEN" \
+              -H "Content-Type: multipart/form-data" \
+              -F "attachment=@$asset" \
+              "$API/releases/$RELEASE_ID/assets?name=$asset_name" || true)
 
-              # Check if upload was successful
-              if echo "$UPLOAD_RESPONSE" | jq -e '.id' > /dev/null 2>&1; then
-                echo "✓ Uploaded $asset_name"
-              else
-                echo "✗ Failed to upload $asset_name"
-                echo "Response: $UPLOAD_RESPONSE"
-              fi
+            if echo "$UPLOAD_RESPONSE" | jq -e '.id' > /dev/null 2>&1; then
+              echo "✓ Uploaded $asset_name"
+            else
+              echo "✗ Failed to upload $asset_name"
+              echo "Response: $UPLOAD_RESPONSE"
+              FAILED=$((FAILED + 1))
             fi
           done
 
-          echo "✓ All assets uploaded to Codeberg"
+          if [ "$FAILED" -gt 0 ]; then
+            echo "✗ $FAILED assets failed to upload, so re-run this job to upload them"
+            exit 1
+          fi
+          echo "✓ All assets on Codeberg"

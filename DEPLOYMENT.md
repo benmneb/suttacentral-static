@@ -98,7 +98,7 @@ You need a `.env` file with these: (any missing vars will just skip that provide
 
 ## 2. Via Github Actions
 
-The `.github/workflows/` handle everything: building, archiving, building desktop apps, uploading releases to Codeberg/GitHub, and deploying to Vercel and/or bunny.net. Every build is checked by [the tests](DEVELOPMENT.md#tests), and a release that passes them publishes and deploys to production itself. One that fails waits for you to review its preview deployment, then promote it to production by simply publishing the Github release
+The `.github/workflows/` handle everything: building, archiving, building desktop apps, uploading releases to Codeberg/GitHub, and deploying to Vercel and/or bunny.net. Every build is checked by [the tests](DEVELOPMENT.md#tests), and a release that passes them publishes and deploys to production itself. One that fails waits for you to review it (its Vercel preview, or else its archive served locally), then promote it to production by simply publishing the Github release
 
 ### GitHub Secrets
 
@@ -147,7 +147,7 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
    - Runs `sign-release` job to attach `SHA256SUMS.txt` for the archives and apps, PGP-signed
    - Runs `finalize-release` job when all builds complete to update release body with which platforms built, and whether the tests passed
    - If the tests passed and every app and the ZIM built → runs `auto-deploy` (see below), which publishes the release once the site is deployed
-   - **Next step** otherwise: Review preview URL and publish when release shows all builds complete
+   - **Next step** otherwise: Review the preview URL (Vercel only) or the archive, and publish when release shows all builds complete
    - If tag is NOT on main → skips draft release creation
 
 3. **Manual trigger** (click button in GitHub Actions UI)
@@ -164,7 +164,7 @@ Note: `GITHUB_TOKEN` is automatically provided by GitHub Actions. Codeberg is op
    - Runs `build-zim-content-refresh` job in parallel, attaching `scx_archive-{version}-content-refresh-{date}.zim`
    - When all builds complete it updates release body with which platforms built, and whether the tests passed
    - If the tests passed and every app and the ZIM built → runs `auto-deploy-content-refresh` (see below), which promotes the pre-release to a release once the site is deployed
-   - **Next step** otherwise: Review preview URL and uncheck "Set as a pre-release" when release shows all builds complete
+   - **Next step** otherwise: Review the preview URL (Vercel only) or the archive, and uncheck "Set as a pre-release" when release shows all builds complete
      - Publishing will automatically deploy to production and upload all assets to Codeberg releases
      - Deleting the pre-release instead deletes its tag from all remotes
 
@@ -182,7 +182,7 @@ Then, when a release passes the tests and builds, or you publish a draft release
 - Downloads all release assets (archives + apps)
 - Deploys to Vercel production and/or the bunny.net production site, under the release's tag name
 - Publishes the release, if it's still a draft or pre-release. If the deploy fails, or neither host is configured, the job fails and the release stays unpublished
-- Uploads all assets to Codeberg releases (if the secrets exist, otherwise skips)
+- Uploads all assets to Codeberg releases (if the secrets exist, otherwise skips). A re-run of the job reuses the Codeberg release and uploads only the assets it lacks
 
 **Note on data fetching:** Each PR, and each release tag, fetches from SuttaCentral APIs only on its first successful build of the day (UTC). Its later runs that day reuse that data, including a tag deleted and pushed again under the same name. A build that fails saves what it fetched, so its re-run or the next push that day fetches only what's missing. Content refreshes always fetch fresh. Fresh fetches usually complete in ~4-5 minutes on GitHub's servers
 
@@ -198,7 +198,7 @@ Then, when a release passes the tests and builds, or you publish a draft release
 1. Push tag: `git push origin v1.0.0`
 1. Wait for GitHub Actions to build and create draft release (archive + desktop apps for all platforms)
 1. If the tests passed, it publishes and deploys to production by itself. Done ✨
-1. If not, review the draft, the failed tests, the preview URL and assets
+1. If not, review the draft, the failed tests, the preview URL (Vercel only) and assets
 1. If satisfied, click "Publish release" in Github UI
 1. Production deployment and Codeberg upload happens automatically
 
@@ -209,7 +209,7 @@ Then, when a release passes the tests and builds, or you publish a draft release
 1. Click "Run workflow" → "Run workflow" button
 1. Wait for build to complete (~30 minutes total)
 1. If the tests passed, it publishes and deploys to production by itself. Done ✨
-1. If not, review the pre-release, the failed tests, the preview URL and assets
+1. If not, review the pre-release, the failed tests, the preview URL (Vercel only) and assets
 1. If satisfied, edit the release and uncheck "Set as a pre-release" to publish
 1. Publishing automatically deploys to production and uploads to Codeberg ✨
 
