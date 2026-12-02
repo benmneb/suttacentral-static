@@ -1,7 +1,7 @@
 name: Deploy Release
 
-# Deploys a release's archive to Vercel production and/or the bunny.net site, and copies the
-# release to Codeberg.
+# Deploys a release's archive to Vercel production and/or the bunny.net site, then publishes
+# the release and copies it to Codeberg.
 # Called when a release is published by hand (`deploy-published-release.yml`), and when
 # a build passes its checks (`build-preview-release.yml`) - a release published by
 # GITHUB_TOKEN doesn't trigger other workflows, so that one has to call this directly
@@ -83,6 +83,7 @@ jobs:
         run: pnpm install
 
       - name: Deploy to Vercel Production
+        id: vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -93,8 +94,10 @@ jobs:
             exit 0
           fi
           npx vercel deploy --archive=tgz --cwd=_site -A "$PWD/vercel.json" --prod --token="$VERCEL_TOKEN"
+          echo "deployed=true" >> $GITHUB_OUTPUT
 
       - name: Deploy to bunny.net
+        id: bunny
         env:
           BUNNYNET_API_KEY: ${{ secrets.BUNNYNET_API_KEY }}
           BUNNY_SITE: ${{ secrets.BUNNY_SITE }}
@@ -104,6 +107,24 @@ jobs:
             exit 0
           fi
           node tools/deploy.js prod bunny "${{ steps.release.outputs.tag }}"
+          echo "deployed=true" >> $GITHUB_OUTPUT
+
+      - name: Check the site deployed
+        if: steps.vercel.outputs.deployed != 'true' && steps.bunny.outputs.deployed != 'true'
+        run: |
+          echo "✗ Neither Vercel nor bunny.net is configured, so the release stays unpublished"
+          exit 1
+
+      # A release that passed its checks is left a draft or pre-release until here
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$(jq -r '.draft or .prerelease' release.json)" = "true" ]; then
+            gh api -X PATCH repos/${{ github.repository }}/releases/${{ inputs.release_id }} \
+              -F draft=false -F prerelease=false > /dev/null
+            echo "✓ Published release"
+          fi
 
       - name: Upload to Codeberg
         env:

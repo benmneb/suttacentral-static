@@ -890,8 +890,6 @@ jobs:
               release_id: ${{ needs.release-draft.outputs.release_id }},
               tag_name: '${{ needs.release-draft.outputs.tag }}',
               body: body,
-              // Published by GITHUB_TOKEN, which doesn't trigger deploy-published-release.yml, so `auto-deploy` deploys it
-              ...(autoDeploy && { draft: false })
             });
 
             console.log('✓ Release body updated');
@@ -1860,8 +1858,6 @@ jobs:
               release_id: ${{ needs.content-refresh.outputs.release_id }},
               tag_name: '${{ needs.content-refresh.outputs.preview_tag }}',
               body: body,
-              // Published by GITHUB_TOKEN, which doesn't trigger deploy-published-release.yml, so `auto-deploy-content-refresh` deploys it
-              ...(autoDeploy && { prerelease: false })
             });
 
             console.log('✓ Release body updated');
