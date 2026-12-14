@@ -1157,9 +1157,17 @@ main {
     }
 
     /* tables */
+    /* A block, as a table box ignores overflow, centred over the margins when too wide */
     table {
-      margin: 2em auto 1em;
+      display: block;
+      position: relative;
+      left: 50%;
+      width: fit-content;
+      max-width: calc(100vw - 2rem);
+      overflow-x: auto;
+      margin: 1em 0;
       border-collapse: collapse;
+      transform: translateX(-50%);
     }
     caption {
       font-weight: 600;

@@ -103,7 +103,7 @@
   }
 
   table {
-    margin: 1rem auto;
+    margin: 1rem 0;
     border-collapse: collapse;
 
     :is(th, td) {
@@ -375,14 +375,17 @@
   }
 }
 
-/* The parser adds the tbody */
+/* Two-column tables only, as a wider one scrolls. The parser adds the tbody */
 @media (max-width: 480px) {
-  .site-page:has(> article > table > tbody > tr > :is(th, td) + td) {
-    table,
-    tbody,
-    tr,
-    th,
-    td {
+  .site-page
+    > article
+    > table:has(> tbody > tr > :is(th, td) + td):not(
+      :has(> tbody > tr > :nth-child(3))
+    ) {
+    width: auto;
+
+    &,
+    :is(tbody, tr, th, td) {
       display: block;
     }
 
@@ -1279,7 +1282,7 @@
   }
 
   table {
-    margin: auto;
+    margin: 0;
 
     caption {
       padding: 1rem 0;

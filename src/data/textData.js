@@ -513,7 +513,11 @@ function collectLegacyToc(entry) {
       bodyEnd === -1 ? undefined : bodyEnd
     )
   }
-  translation.text = uniqueIds(tidyLegacyHtml(translation.text))
+  translation.text = uniqueIds(tidyLegacyHtml(translation.text)).replace(
+    // Focusable, as styles.css lets a table scroll
+    /<table(?=[\s>])(?![^>]*\btabindex=)/g,
+    '<table tabindex="0"'
+  )
 
   // Leave the footer alone, it becomes the info popover
   const footerIndex = translation.text.lastIndexOf('<footer')
