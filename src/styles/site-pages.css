@@ -116,15 +116,8 @@
       text-align: start;
     }
 
-    td {
-      &:first-child {
-        font-weight: bold;
-      }
-
-      /* Not break-word, which leaves a cell's min-content as it is */
-      &:not(:first-child) {
-        overflow-wrap: anywhere;
-      }
+    td:first-child {
+      font-weight: bold;
     }
 
     caption {
@@ -373,6 +366,14 @@
       font-size: larger;
     }
   }
+}
+
+/* Three or more columns hold figures, so they scroll rather than wrap */
+.site-page
+  > article
+  > table:has(> tbody > tr > :nth-child(3))
+  td:not(:first-child) {
+  white-space: nowrap;
 }
 
 /* Two-column tables only, as a wider one scrolls. The parser adds the tbody */
