@@ -360,20 +360,19 @@
     )
     if (!changed.size) return
     announce([...changed])
-    for (const el of changed) {
-      if (!el.checked) continue
-      for (const id of el.getAttribute('aria-controls')?.split(' ') ?? []) {
-        const sub = document.getElementById(id)
-        if (sub instanceof HTMLInputElement && sub.checked) changed.add(sub)
-      }
-    }
 
     const shown = new Set()
     for (const el of [
       ...ids.map(id => document.getElementById(id)),
       ...changed,
-    ])
-      if (el) shown.add(el).add(parentOf(el.id))
+    ]) {
+      if (!el) continue
+      shown.add(el).add(parentOf(el.id))
+      for (const id of el.getAttribute('aria-controls')?.split(' ') ?? []) {
+        const sub = document.getElementById(id)
+        if (sub instanceof HTMLInputElement && sub.checked) shown.add(sub)
+      }
+    }
 
     clearShownRows()
     for (const el of shown) {
