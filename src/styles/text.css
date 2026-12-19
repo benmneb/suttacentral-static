@@ -947,7 +947,15 @@ aside:has(#rooter:checked) {
 
 @media only screen and (max-width: 600px) {
   /* So what focus moves to isn't put under the menu bar */
-  :root:has(#positioner:checked) {
+  :root:is(
+    /* When pinned, or always in browsers without :has(), as :is() drops the :has()'s it can't parse, so the :not() matches.
+       In browsers with :has(), the :is() inside the :not() always matches, as #positioner is either in it or not, so the :not() never does.
+       :not(#positioner:checked) gives that the specificity of #positioner:checked */
+    :has(#positioner:checked),
+    :not(:is(:has(#positioner), :not(:has(#positioner)))):not(
+      #positioner:checked
+    )
+  ) {
     scroll-padding-block-end: calc(2.75rem + var(--sheet-height, 0px));
 
     @media (hover: none) {
@@ -959,7 +967,15 @@ aside:has(#rooter:checked) {
     }
   }
 
-  body:has(#positioner:checked) {
+  body:is(
+    /* When pinned, or always in browsers without :has(), as :is() drops the :has()'s it can't parse, so the :not() matches.
+       In browsers with :has(), the :is() inside the :not() always matches, as #positioner is either in it or not, so the :not() never does.
+       :not(#positioner:checked) gives that the specificity of #positioner:checked */
+    :has(#positioner:checked),
+    :not(:is(:has(#positioner), :not(:has(#positioner)))):not(
+      #positioner:checked
+    )
+  ) {
     padding-bottom: 2.75rem;
 
     [popover]#definition {
@@ -992,7 +1008,15 @@ aside:where(body > *) {
   pointer-events: none;
   z-index: 1;
 
-  &:has(#positioner:checked) {
+  &:is(
+    /* When pinned, or always in browsers without :has(), as :is() drops the :has()'s it can't parse, so the :not() matches.
+       In browsers with :has(), the :is() inside the :not() always matches, as #positioner is either in it or not, so the :not() never does.
+       :not(#positioner:checked) gives that the specificity of #positioner:checked */
+    :has(#positioner:checked),
+    :not(:is(:has(#positioner), :not(:has(#positioner)))):not(
+      #positioner:checked
+    )
+  ) {
     position: sticky;
     top: 0.5rem;
 
@@ -1103,7 +1127,7 @@ aside:where(body > *) {
     }
 
     /* Needed for the menus width */
-    > ul > li:has(> #contents-menu) {
+    > ul > li.contents-item {
       position: static;
     }
 
@@ -1267,8 +1291,7 @@ aside:where(body > *) {
         animation-name: aside-search-grow;
       }
 
-      > ul > li:has(> #views-menu),
-      > ul > li:has(> #listen-menu) {
+      > ul > li:is(.views-item, .listen-item) {
         position: static;
       }
 
@@ -1297,7 +1320,15 @@ aside:where(body > *) {
       }
 
       /* The bar, not the aside, as sticky would leave the aside at the top of the article */
-      &:has(#positioner:checked) {
+      &:is(
+        /* When pinned, or always in browsers without :has(), as :is() drops the :has()'s it can't parse, so the :not() matches.
+           In browsers with :has(), the :is() inside the :not() always matches, as #positioner is either in it or not, so the :not() never does.
+           :not(#positioner:checked) gives that the specificity of #positioner:checked */
+        :has(#positioner:checked),
+        :not(:is(:has(#positioner), :not(:has(#positioner)))):not(
+          #positioner:checked
+        )
+      ) {
         position: fixed;
         bottom: 0;
         left: 0;
@@ -2212,7 +2243,7 @@ aside:not(:has(#segmenter:checked))
 
 /* Script blockers still match scripting: enabled, so the noscript notice stays */
 @media (scripting: none) {
-  aside li:has(> #listen-menu-button) {
+  aside li.listen-item {
     display: none;
   }
 }
@@ -2716,12 +2747,14 @@ aside:has(#definer:checked) ~ main .segment > :is(.translation, .root) {
 }
 
 /* Each label holds the others as hidden text, so all are as wide */
-#listen-menu li:has(> #voice-select, > input[type='range']) label {
+#listen-menu label:is([for='voice-select'], [for='rate'], [for='pitch']) {
   width: auto;
   flex: none;
 }
 
-#listen-menu li:has(> #voice-select, > input[type='range']) label > span {
+#listen-menu
+  label:is([for='voice-select'], [for='rate'], [for='pitch'])
+  > span {
   display: flex;
   flex-direction: column;
 

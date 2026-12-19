@@ -84,7 +84,7 @@ eleventyComputed:
   <fieldset>
     <ul>
       {% if entry.scx_toc.size > 0 %}
-        <li>
+        <li class="contents-item">
           <button
             popovertarget="contents-menu"
             tabindex="0"
@@ -133,7 +133,7 @@ eleventyComputed:
           </button>
         </li>
       {% endif %}
-      <li>
+      <li class="views-item">
         <button
           popovertarget="views-menu"
           tabindex="0"
@@ -455,7 +455,7 @@ eleventyComputed:
           {% icon "arrowsRightLeft" %}
         </button>
       </li>
-      <li>
+      <li class="listen-item">
         <button
           popovertarget="listen-menu"
           tabindex="0"
