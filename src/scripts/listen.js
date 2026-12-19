@@ -1141,14 +1141,14 @@
   if (pitch) {
     pitchValue.textContent = pitch.valueAsNumber.toFixed(1)
     pitch.addEventListener(
-      'change',
+      'input',
       () => (pitchValue.textContent = pitch.valueAsNumber.toFixed(1))
     )
   }
   if (rate) {
     rateValue.textContent = rate.valueAsNumber.toFixed(1)
     rate.addEventListener(
-      'change',
+      'input',
       () => (rateValue.textContent = rate.valueAsNumber.toFixed(1))
     )
   }
