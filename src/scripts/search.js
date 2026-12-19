@@ -1030,18 +1030,23 @@
       })
       .join('')
     const left = Math.max(0, (count ?? seen.size) - shown)
-    const more = left
-      ? `<p>…and ${left} more definition${left === 1 ? '' : 's'}</p>`
-      : ''
     const href = page && `/define/${encodeURI(page)}`
+    const arrow = '<i class="icon i-arrowRight"></i>'
+    const moreText = `…and ${left} more definition${left === 1 ? '' : 's'}`
+    const more = !left
+      ? ''
+      : page
+        ? `<p><a href="${href}">${moreText}${arrow}</a></p>`
+        : `<p>${moreText}</p>`
+    const all =
+      page && !left
+        ? `<p><a href="${href}">${escape(dictionaryEl.dataset.allLabel)}${arrow}</a></p>`
+        : ''
     // Only a link to its page where DPD has nothing for it, ie a, which PTS has
     const map = place ? miniMapHTML(place, mapBase) : ''
     dictionaryEl.innerHTML = matches.length
-      ? `<h2 id="search-dictionary-heading">Digital Pāḷi Dictionary</h2><dl>${definitions}</dl>${more}${map}` +
-        (page
-          ? `<p><a href="${href}">${escape(dictionaryEl.dataset.allLabel)}<i class="icon i-arrowRight"></i></a></p>`
-          : '')
-      : `<h2 id="search-dictionary-heading"><a href="${href}">${escape(dictionaryEl.dataset.definitionsLabel)} <b lang="pi" translate="no">${escape(page)}</b><i class="icon i-arrowRight"></i></a></h2>${map}`
+      ? `<h2 id="search-dictionary-heading">Digital Pāḷi Dictionary</h2><dl>${definitions}</dl>${more}${map}${all}`
+      : `<h2 id="search-dictionary-heading"><a href="${href}">${escape(dictionaryEl.dataset.definitionsLabel)} <b lang="pi" translate="no">${escape(page)}</b>${arrow}</a></h2>${map}`
     dictionaryEl.classList.toggle('only-link', !matches.length)
     dictionaryEl.hidden = false
   }
