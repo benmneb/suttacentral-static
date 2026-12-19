@@ -17,8 +17,6 @@
   {% endif %}
   {% unless _siteMetaData.source == blank
     and _siteMetaData.analytics.shareUrl == blank
-    and _siteMetaData.accessibility == blank
-    and _siteMetaData.archive == blank
     and _siteMetaData.feedback == blank
   %}
     <ul>
@@ -32,18 +30,6 @@
           <a href="{{ _siteMetaData.analytics.shareUrl }}" rel="external"
             >Open analytics</a
           >
-        </li>
-      {% endif %}
-      {% if _siteMetaData.accessibility %}
-        <li>
-          <a href="{{ _siteMetaData.accessibility }}" rel="external"
-            >Accessibility</a
-          >
-        </li>
-      {% endif %}
-      {% if _siteMetaData.archive %}
-        <li>
-          <a href="/offline#scx-offline">Use offline</a>
         </li>
       {% endif %}
       {% if _siteMetaData.feedback %}

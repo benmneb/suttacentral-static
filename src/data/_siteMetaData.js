@@ -23,8 +23,7 @@
  * @returns {string} source - The site's source code repository
  * @returns {string[]} mirrors - Other copies of the `source` repository
  * @returns {{ src: string, attributes?: Object<string, string|boolean>, shareUrl?: string } | null} analytics - Analytics script loaded on every page, and its dashboard link in the footer; null to load neither
- * @returns {string} accessibility - Accessibility statement, linked from the footer
- * @returns {string} archive - The latest offline archive, linked from the footer
+ * @returns {string} archive - The latest offline archive, linked from the offline page
  * @returns {string[]} releases - Where the offline archive, ZIM and apps are published, for the archive README
  * @returns {string} feedback - Where to send feedback, any link or mailto: address for inquiries/bug reports, eg in site footer and 404 page
  * @returns {{ name: string, url?: string }} maintainer - Who runs this instance, for its structured data, and the ZIM's publisher
@@ -64,8 +63,6 @@ export default function () {
       },
       shareUrl: 'https://stats.suttacentral.express/share/4PY6ujsQ2Mxhz8d2',
     },
-    accessibility:
-      'https://git.sr.ht/~benmneb/suttacentral-static/tree/main/item/ACCESSIBILITY.md#accessibility',
     archive: 'https://codeberg.org/benmneb/suttacentral-static/releases/latest',
     releases: [
       'https://github.com/benmneb/suttacentral-static/releases',
