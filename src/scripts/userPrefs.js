@@ -5,7 +5,7 @@
  * and text view settings (comments, segments, root text) to localStorage.
  * Automatically saves on user interaction.
  *
- * The voice is kept per text language. View settings a .net link carries in its query apply to that page only,
+ * The voice is kept per text language. View settings a link carries in its query apply to that page only,
  * until the reader changes one.
  *
  * @requires localStorage
@@ -156,9 +156,9 @@
   ]
 
   /**
-   * The view settings a .net link carries in its query, eg ?layout=sidebyside&reference=main/pts, and which
-   * param set each, so changing one undoes the whole param. Values are .net's own, from `_setTextViewState` in
-   * sc-text-bilara.js, and anything else is ignored
+   * The view settings a link carries in its query, eg ?layout=sidebyside&reference=main/pts, and which param set
+   * each, so changing one undoes the whole param. Values are .net's own, from `_setTextViewState` in
+   * sc-text-bilara.js, bar `parallels`, which .net lacks, and anything else is ignored
    */
   function getUrlPrefs(params) {
     const prefs = {}
@@ -205,6 +205,11 @@
     const highlight = get('highlight')
     if (highlight === 'true' || highlight === 'false') {
       set('highlight', { highlighter: highlight === 'true' })
+    }
+
+    const parallels = get('parallels')
+    if (parallels === 'true' || parallels === 'false') {
+      set('parallels', { paralleler: parallels === 'true' })
     }
 
     const refs = (get('reference') ?? '')
