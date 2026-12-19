@@ -83,21 +83,21 @@
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9.836 3h-3.67v10h3.67V3ZM11.336 13H13.5a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 13.5 3h-2.164v10ZM2.5 3h2.166v10H2.5A1.5 1.5 0 0 1 1 11.5v-7A1.5 1.5 0 0 1 2.5 3Z'/%3E%3C/svg%3E");
 }
 
+main .inline-comment {
+  height: fit-content;
+  margin: 0.5rem;
+  padding: 0.5rem;
+  color: var(--text-color-secondary);
+  background-color: var(--comments-background-color);
+  border-radius: var(--rounding);
+  border: 1px solid var(--comments-border-color);
+  font-weight: initial;
+}
+
 aside:has(#commenter:checked) {
   & ~ main {
     .segment button[popovertarget] {
       display: initial;
-    }
-
-    .inline-comment {
-      height: fit-content;
-      margin: 0.5rem;
-      padding: 0.5rem;
-      color: var(--text-color-secondary);
-      background-color: var(--comments-background-color);
-      border-radius: var(--rounding);
-      border: 1px solid var(--comments-border-color);
-      font-weight: initial;
     }
 
     /* Inline, as without popovers the note buttons open nothing */
@@ -112,7 +112,13 @@ aside:has(#commenter:checked) {
     }
   }
 
-  &:has(#commenter-inline:checked) {
+  /* Or always without popovers, as :is() drops the :popover-open it can't parse and so matches nothing */
+  &:has(
+    #commenter-inline:is(
+      :checked,
+      :not(:is(:popover-open, :not(:popover-open)))
+    )
+  ) {
     & ~ main {
       .inline-comment {
         display: block;
@@ -793,7 +799,10 @@ aside:has(#rooter:checked) {
   aside:has(#segmenter:checked) {
     /* #segmenter twice, so these outrank the side notes' columns for #rooter-side */
     &:has(#segmenter:checked):has(#commenter:checked):has(
-        #commenter-inline:checked
+        #commenter-inline:is(
+          :checked,
+          :not(:is(:popover-open, :not(:popover-open)))
+        )
       ) {
       &:has(#commenter-side:checked) {
         & ~ main .segment {
@@ -863,6 +872,18 @@ aside:has(#rooter:checked) {
 
 [popover]:is(#info, #parallels) {
   outline-offset: 0;
+}
+
+/* After the text, as without popovers their buttons open nothing */
+@supports not selector(:popover-open) {
+  main > :is(#info, #parallels) {
+    display: block;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    box-shadow: none;
+    margin: 2rem 0 0;
+  }
 }
 
 @supports (anchor-name: --a) and (position-try-fallbacks: --a) {
@@ -1543,6 +1564,17 @@ aside:where(body > *) {
       }
     }
 
+    /* Notes only show inline without popovers, so Inline goes */
+    @supports not selector(:popover-open) {
+      #views-menu > li:has(#commenter-inline) {
+        display: none;
+      }
+
+      #views-menu > li.sub-sub > label {
+        padding-inline-start: calc(0.5rem + 1.25em);
+      }
+    }
+
     :is(#views-menu, #listen-menu) > li.pressed {
       animation: key-press 0.3s ease-out;
     }
@@ -2135,7 +2167,14 @@ main {
 
 /* Flat, not display: none, so the menu doesn't widen as it shows */
 aside:not(:has(#commenter:checked)) #views-menu > li:has(#commenter-inline),
-aside:not(:has(#commenter:checked):has(#commenter-inline:checked))
+aside:not(
+    :has(#commenter:checked):has(
+      #commenter-inline:is(
+        :checked,
+        :not(:is(:popover-open, :not(:popover-open)))
+      )
+    )
+  )
   #views-menu
   > li:has(#commenter-side),
 aside:has(#rooter):not(:has(#rooter:checked))
@@ -2331,6 +2370,17 @@ aside:not(:has(#segmenter:checked))
 /* Rows viewSettings.js unhides, as the menu's rows are flex, which beats [hidden] */
 #views-menu > li[hidden] {
   display: none;
+}
+
+/* Firefox 115, whose lack of :has() leaves only the scripted settings working and no way to show notes */
+@supports not selector(:has(a)) {
+  #views-menu > li:not([data-scripted]) {
+    display: none;
+  }
+
+  main .segment > .translation > .inline-comment {
+    display: block;
+  }
 }
 
 /* Any root word can be tapped while it's on */

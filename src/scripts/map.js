@@ -295,8 +295,13 @@
     const shape = event.target.closest('[data-place]')
     const popover =
       shape && document.getElementById(`place-${shape.dataset.place}`)
-    if (!popovers || !popover || popover.matches(':popover-open')) return
-    popover.showPopover()
+    if (!popover) return
+    // Without popovers, its button's focus shows it
+    if (!popovers) {
+      frame.querySelector(`[popovertarget="${popover.id}"]`)?.focus()
+      return
+    }
+    if (!popover.matches(':popover-open')) popover.showPopover()
   })
 
   const fullscreenButton = viewControls.querySelector('[data-fullscreen]')
@@ -372,13 +377,14 @@
     const popover = document.getElementById(
       decodeURIComponent(location.hash.slice(1))
     )
-    if (!popovers || !popover?.matches('.map-place')) return
+    if (!popover?.matches('.map-place')) return
     const button = frame.querySelector(`[popovertarget="${popover.id}"]`)
     const x = Number(button.style.getPropertyValue('--x'))
     const y = Number(button.style.getPropertyValue('--y'))
     const [, , width, height] = fitting(home)
     show([x - width / 4, y - height / 4, width / 2, height / 2])
-    popover.showPopover()
+    // Without popovers, :target shows it
+    if (popovers) popover.showPopover()
     const centreMap = () => figure.scrollIntoView({ block: 'center' })
     centreMap()
     // Again once loaded, as till then Chrome scrolls the open place to the top

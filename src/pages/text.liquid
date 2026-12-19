@@ -221,7 +221,7 @@ eleventyComputed:
             </li>
           {% endif %}
           {% if entry.is_root and lookupLang == "lzh" %}
-            <li hidden>
+            <li hidden data-scripted>
               <label for="simplifier">
                 <span class="with-icon">
                   {% icon "arrowPath" -%}
@@ -414,7 +414,7 @@ eleventyComputed:
               {% endif %}
             {% endif %}
           {% endif %}
-          <li hidden>
+          <li hidden data-scripted>
             <label
               for="shortcutter"
               title="Single-key shortcuts for these settings and Listen"

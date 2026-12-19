@@ -652,8 +652,9 @@ body {
 
 /* For browsers without popovers, which would show them all in the page */
 /* Not reverted like [popover], which would undo a button's own display */
+/* Two :not()s, as lightningcss makes one an :-webkit-any() without > */
 @supports not selector(:popover-open) {
-  button[popovertarget]:not([popovertarget$='-menu']) {
+  button[popovertarget]:not([popovertarget$='-menu']):not(.map-places > *) {
     display: none;
   }
 }

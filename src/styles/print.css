@@ -32,9 +32,12 @@ main:has(.segment) {
 
 :root:is(
     :has(#rooter:checked):has(#rooter-side:checked),
-    :has(#commenter:checked):has(#commenter-inline:checked):has(
-        #commenter-side:checked
-      )
+    :has(#commenter:checked):has(
+        #commenter-inline:is(
+          :checked,
+          :not(:is(:popover-open, :not(:popover-open)))
+        )
+      ):has(#commenter-side:checked)
   )
   main:has(.segment) {
   max-width: calc(

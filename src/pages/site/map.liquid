@@ -94,6 +94,7 @@ eleventyComputed:
                   {% if place.shape.type == kind %}
                     <button
                       type="button"
+                      tabindex="0"
                       class="{{ kind }} layer-{{ layerIndex }}"
                       popovertarget="{{ place.id }}"
                       style="--x: {{ place.shape.x }}; --y: {{ place.shape.y }}; --anchor: --place-{{ layerIndex }}-{{ forloop.index }}"

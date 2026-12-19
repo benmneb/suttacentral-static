@@ -856,6 +856,44 @@
     }
   }
 
+  /* Without popovers, a place opens while its button has focus, pinned to the foot of the map */
+  @supports not selector(:popover-open) {
+    .map-place:target,
+    .map-places > button:focus + .map-place,
+    .map-place:is(:hover, :focus-within) {
+      display: block;
+      position: absolute;
+      inset: auto 0.5rem 0.5rem;
+      width: fit-content;
+      margin: 0 auto;
+      z-index: 1;
+    }
+
+    .map-places > button:focus + .map-place,
+    .map-place:is(:hover, :focus-within) {
+      z-index: 2;
+    }
+
+    .map-places > button:focus {
+      --map-marker-outline: var(--primary-color);
+      color: var(--primary-color);
+      scale: 1.3;
+    }
+  }
+
+  /* Apart, as Firefox 115 drops a rule with :has() in it */
+  @supports not selector(:popover-open) {
+    .map-places:not(:has(> button:focus)) > button:has(+ :target) {
+      --map-marker-outline: var(--primary-color);
+      color: var(--primary-color);
+      scale: 1.3;
+    }
+
+    .map-places:has(> button:focus) > .map-place:target:not(:focus-within) {
+      display: none;
+    }
+  }
+
   .map-place {
     user-select: text;
     cursor: auto;

@@ -324,7 +324,13 @@
     const panel = document.getElementById(
       button?.getAttribute('popovertarget') ?? ''
     )
-    if (!button || !panel?.showPopover) return
+    if (!button || !panel) return
+    // Without popovers, info and parallels sit after the text, and the menus open by :focus-within
+    if (!panel.showPopover) {
+      if (panel.classList.contains('dropdown')) return button.focus()
+      panel.tabIndex = -1
+      return panel.focus()
+    }
     if (panel.matches(':popover-open')) return panel.hidePopover()
     const before = document.activeElement
     // The source has Tab leave the panel for what's after the button
