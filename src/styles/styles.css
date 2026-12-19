@@ -237,10 +237,6 @@ i.upright {
     margin-inline: 0 0.25em;
     color: var(--text-color-secondary);
   }
-
-  hgroup > & > :is(.alt-acronym, .volpages) {
-    font-size: small;
-  }
 }
 
 .parallel-translations {
