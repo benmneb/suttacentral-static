@@ -4,6 +4,8 @@
  * Formatting for titles and references, used as filters and shortcodes in `.eleventy.js`.
  */
 
+import { iconHtml } from './icons.js'
+
 /**
  * The site's spelling of a language name, as .net's API gives "Pali" for `pli` in a text's publication info
  * @param {string} name - ie "Pali"
@@ -293,8 +295,7 @@ export function textRefs(acronym, altAcronym, language, volpages, altVolpages) {
   ].filter(([text]) => text)
   return parts
     .map(([text, title, className], i) => {
-      const icon =
-        className === 'volpages' ? '<i class="icon i-bookOpen"></i>' : ''
+      const icon = className === 'volpages' ? iconHtml('bookOpen') : ''
       const dot = i ? '<span aria-hidden="true">∙</span> ' : ''
       const value = title
         ? `<span title="${title}"><span class="sr-only" data-pagefind-ignore>${title}: </span>${icon}${text}</span>`

@@ -1,10 +1,10 @@
-import fs from 'fs'
 import masterData, { fetchedAt } from './src/data/_masterData.js'
 import siteMetaData from './src/data/_siteMetaData.js'
 import { builds, buildStage } from './src/helpers/buildStage.js'
 import { recordStat } from './src/helpers/buildStats.js'
 import { defineHref, loadDefineWords } from './src/helpers/defineWords.js'
 import { loadDictionaries } from './src/helpers/dictionaries.js'
+import { iconHtml } from './src/helpers/icons.js'
 import { localImage } from './src/helpers/images.js'
 import { loadLookup } from './src/helpers/lookupAnswers.js'
 import { writeLookupShards } from './src/helpers/lookupShards.js'
@@ -64,18 +64,6 @@ const stageTemplates = {
   nav: navTemplates,
   site: [`${inputDir}/site/**`, `${inputDir}/_robots.liquid`],
 }
-const iconNames = new Set(
-  fs
-    .readdirSync('src/styles')
-    .filter(file => file.endsWith('.css'))
-    .flatMap(file =>
-      [
-        ...fs
-          .readFileSync(`src/styles/${file}`, 'utf8')
-          .matchAll(/\.i-([A-Za-z0-9]+) \{/g),
-      ].map(match => match[1])
-    )
-)
 
 export default function (eleventyConfig) {
   setOutputDir(eleventyConfig.directories.output)
@@ -144,10 +132,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addShortcode('rootTitle', rootTitle)
   eleventyConfig.addShortcode('textRefs', textRefs)
 
-  eleventyConfig.addShortcode('icon', function (name, size) {
-    if (!iconNames.has(name)) throw new Error(`No icon called "${name}"`)
-    return `<i class="icon${size ? ` ${size}` : ''} i-${name}"></i>`
-  })
+  eleventyConfig.addShortcode('icon', iconHtml)
 
   eleventyConfig.addFilter('asset', assetUrl)
   eleventyConfig.addFilter('t', t)

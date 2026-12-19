@@ -4,9 +4,9 @@
   <ul class="further-reading" aria-label="Further reading">
     {% for guide in readingGuides %}
       <li>
-        <a href="{{ guide.href }}"
-          ><i class="icon i-{{ sitePagesData.pageIcons[guide.href] }}"></i
-          ><cite>{{ guide.title }}</cite></a
+        <a href="{{ guide.href }}">
+          {%- icon sitePagesData.pageIcons[guide.href] -%}
+          <cite>{{ guide.title }}</cite></a
         >
         <span>{{ guide.byline }}</span>
       </li>

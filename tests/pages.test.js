@@ -11,6 +11,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, it } from 'node:test'
 import siteMetaData from '../src/data/_siteMetaData.js'
+import { iconNames } from '../src/helpers/icons.js'
 import { menuUrl } from '../src/helpers/scApi.js'
 import {
   cachedApi,
@@ -108,6 +109,20 @@ describe('Every page', () => {
       0,
       `Icons in none of the page's stylesheets:\n${listSome(bad)}`
     )
+  })
+
+  it('has an emoji for every icon in the stylesheets', () => {
+    const missing = fs
+      .readdirSync('src/styles')
+      .filter(file => file.endsWith('.css'))
+      .flatMap(file => [
+        ...fs
+          .readFileSync(path.join('src/styles', file), 'utf8')
+          .matchAll(/\.i-([A-Za-z0-9]+)[,{ ]/g),
+      ])
+      .map(match => match[1])
+      .filter(name => !iconNames.has(name))
+    assert.deepEqual([...new Set(missing)], [], 'Icons with no emoji')
   })
 
   it('has no titles built from missing data', () => {

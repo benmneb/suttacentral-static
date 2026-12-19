@@ -7,6 +7,7 @@
  * Lives here, not in `data/`, as every file in there becomes global data.
  */
 
+import { iconHtml } from './icons.js'
 import { blank, each, orDefault, out, sizeOf, truthy } from './liquidValues.js'
 import { langTag, rootTitle, textRefs } from './strings.js'
 
@@ -36,7 +37,7 @@ function notesHtml(to, refs) {
   ]
   return (
     `\n<div class="text-refs">\n${refs}\n<details class="parallel-notes">\n` +
-    '<summary title="Notes"><i class="icon i-informationCircle"></i>\n<span class="sr-only">Notes</span>\n</summary>\n' +
+    `<summary title="Notes">${iconHtml('informationCircle')}\n<span class="sr-only">Notes</span>\n</summary>\n` +
     paragraphs.map(text => `\n<p>${out(text)}</p>\n`).join('') +
     '\n</details>\n</div>\n'
   )

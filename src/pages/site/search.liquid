@@ -193,9 +193,9 @@ eleventyComputed:
         data-category="{{ card.category }}"
         data-tags="{{ card.tags }}"
       >
-        <a href="{{ card.href }}"
-          ><i class="icon i-{{ card.icon }}"></i
-          ><cite>{{ card.title }}</cite></a
+        <a href="{{ card.href }}">
+          {%- icon card.icon -%}
+          <cite>{{ card.title }}</cite></a
         >
         {% if card.byline %}
           <span>{{ card.byline }}</span>
