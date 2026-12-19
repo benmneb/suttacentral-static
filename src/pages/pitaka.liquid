@@ -92,8 +92,15 @@ eleventyComputed:
                   {% assign count = child.yellow_brick_road_count
                     | formatNumber
                   %}
-                  <span aria-hidden="true">{{ count }} English</span>
-                  <span class="sr-only">English translations: {{ count }}</span>
+                  {% assign percent = child.scx_translated_percent %}
+                  <span aria-hidden="true">
+                    {{- count }} English
+                    {%- if percent %} ({{ percent }}%){% endif -%}
+                  </span>
+                  <span class="sr-only"
+                    >English translations: {{ count }}
+                    {%- if percent %}, {{ percent }}% of texts{% endif -%}
+                  </span>
                 {% endif %}
               </p>
             {% endif %}

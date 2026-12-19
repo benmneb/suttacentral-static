@@ -78,6 +78,40 @@ function generatePitakaJsonLd(entry) {
   })
 }
 
+const textCounts = new WeakMap()
+
+// A Pātimokkha is one text with its rules as leaves, so `_masterData` gives it translations as a branch
+const isText = node =>
+  node.node_type === 'leaf' || Array.isArray(node.translations)
+
+/** How many texts are under `node`, and how many of them have an English translation, leaving out fallen leaves */
+function countTexts(node) {
+  if (isText(node)) {
+    if (node.scx_fallen_leaf) return { texts: 0, translated: 0 }
+    const translated = node.translations?.some(t => t.lang === 'en') ? 1 : 0
+    return { texts: 1, translated }
+  }
+  let counts = textCounts.get(node)
+  if (counts) return counts
+  counts = { texts: 0, translated: 0 }
+  for (const child of node.children ?? []) {
+    const { texts, translated } = countTexts(child)
+    counts.texts += texts
+    counts.translated += translated
+  }
+  textCounts.set(node, counts)
+  return counts
+}
+
+/** The whole percentage of the texts under a branch with an English translation, at least 1 if any have one */
+function translatedPercent(node) {
+  if (isText(node) || !node.yellow_brick_road) return
+  const { texts, translated } = countTexts(node)
+  if (!texts) return
+  const percent = Math.floor((translated / texts) * 100)
+  return translated ? Math.max(percent, 1) : percent
+}
+
 /*
  * Don't need translations yet, and logging them breaks dev server.
  */
@@ -86,6 +120,7 @@ function removeTranslations(node) {
 
   const redacted = {
     ...rest,
+    scx_translated_percent: translatedPercent(node),
     ...(translations && { translations: [{ scx_redacted: true }] }),
   }
 
