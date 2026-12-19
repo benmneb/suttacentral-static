@@ -89,8 +89,8 @@ export function rewriteHtml(html, entry) {
     .replace(EXTERNAL_SCRIPT, '')
     .replace('<meta charset="utf-8">', `$&<script src="${script}"></script>`)
     .replace('</head>', `<link rel="stylesheet" href="${stylesheet}">$&`)
-  if (entry === 'search') {
-    out = out.replace('<h1>Search</h1>', `$&${SEARCH_NOTICE}`)
+  if (['search', 'search-filter', 'search-options'].includes(entry)) {
+    out = out.replace(/<h1>[^<]*<\/h1>/, `$&${SEARCH_NOTICE}`)
   }
   return { html: out, links }
 }

@@ -24,6 +24,7 @@ const MOVED = {
 }
 
 const BASKETS = new Set(['sutta', 'vinaya', 'abhidhamma'])
+const SEARCH_PATHS = ['/search', '/search-filter', '/search-options']
 
 const LINK = /<a\s[^>]*>/g
 const HREF = /(\shref=)(["'])(.*?)\2/
@@ -100,7 +101,7 @@ export function createSiteLinkFixer(tree, defineWords) {
   // A path here for a .net path, or null if nothing's built there
   function localPath(path) {
     const parts = path.split('/').filter(Boolean)
-    if (!parts.length || path === '/search') return path
+    if (!parts.length || SEARCH_PATHS.includes(path)) return path
     if (parts[0] === 'pitaka') {
       return pitakaPaths.has(parts.slice(1).join('/')) ? path : null
     }

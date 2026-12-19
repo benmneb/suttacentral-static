@@ -1,4 +1,11 @@
-<details id="search-info" name="search-panel" hidden>
+<details
+  id="search-info"
+  name="search-panel"
+  {% if panel == "info" %}
+    open
+  {% endif %}
+  hidden
+>
   <summary aria-label="Search info" title="Search info">
     {% icon "informationCircle" %}
   </summary>

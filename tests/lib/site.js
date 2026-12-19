@@ -20,7 +20,12 @@ import { progress } from './progress.js'
 export const SITE_DIR = path.resolve(process.env.SITE_DIR || '_site')
 
 // Pages left out of the sitemap on purpose (`eleventyExcludeFromCollections`)
-export const UNLISTED_PAGES = ['/404.html', '/search/']
+export const UNLISTED_PAGES = [
+  '/404.html',
+  '/search/',
+  '/search-filter/',
+  '/search-options/',
+]
 
 const READ_CONCURRENCY = 64
 

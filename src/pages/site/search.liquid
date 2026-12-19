@@ -1,13 +1,26 @@
 ---
 layout: base.liquid
 
-permalink: 'search/index.html'
+pagination:
+  data: searchPages
+  size: 1
+  alias: searchPage
+searchPages:
+  - path: search
+    title: Search
+  - path: search-filter
+    title: Search filter
+    panel: info
+  - path: search-options
+    title: Search options
+    panel: filters
+permalink: '{{ searchPage.path }}/index.html'
 eleventyExcludeFromCollections: true
 styles:
   - search.css
 
 eleventyComputed:
-  title: 'Search'
+  title: '{{ searchPage.title }}'
   scripts:
     - 'search.js'
 ---
@@ -16,8 +29,16 @@ eleventyComputed:
 </header>
 
 <main>
-  <h1>Search</h1>
+  <h1>{{ searchPage.title }}</h1>
   {% include "searchForm.liquid" %}
+  {% if searchPage.panel %}
+    <noscript>
+      <p>
+        Search and its filters need JavaScript. Without it, this form searches
+        the site with an external search engine.
+      </p>
+    </noscript>
+  {% endif %}
   <search aria-label="Filter results">
     <p
       id="search-count"
@@ -28,8 +49,15 @@ eleventyComputed:
       Both need search.js, which unhides them.
       Sharing a name, only one can be open at a time
     {% endcomment %}
-    {% include "searchInfo.liquid" %}
-    <details id="search-filters" name="search-panel" hidden>
+    {% include "searchInfo.liquid", panel: searchPage.panel %}
+    <details
+      id="search-filters"
+      name="search-panel"
+      {% if searchPage.panel == "filters" %}
+        open
+      {% endif %}
+      hidden
+    >
       <summary aria-label="Filters" title="Filters">
         {% icon "adjustmentsHorizontal" %}
       </summary>
@@ -195,4 +223,4 @@ eleventyComputed:
   </nav>
 </main>
 
-{% include "footer.liquid", route: "search" %}
+{% include "footer.liquid", route: searchPage.path %}

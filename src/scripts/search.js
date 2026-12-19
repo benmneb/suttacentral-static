@@ -56,6 +56,9 @@
     resultsContainer.children[first]?.querySelector('a[href]')?.focus()
   }
   const scRedirectLink = document.getElementById('sc-redirect')
+  const heading = document.querySelector('main h1')
+  const pageHeading = heading.textContent
+  const pagePath = new URL(scRedirectLink.href).pathname
   const filtersEl = document.getElementById('search-filters')
   const resetFiltersBtn = document.getElementById('search-filters-reset')
   const appliedEl = document.getElementById('search-applied')
@@ -1113,7 +1116,7 @@
    */
   async function performSearch(query, netQuery = query) {
     const searchId = ++latestSearch
-    document.title = searchTitle(query || 'Search')
+    document.title = searchTitle(query || heading.textContent)
     showMoreBtn.hidden = true
 
     // Update footer link
@@ -1319,7 +1322,7 @@
 
   function clearResults() {
     latestSearch++
-    document.title = searchTitle('Search')
+    document.title = searchTitle(heading.textContent)
     stopPending()
     countEl.hidden = true
     showApplied([])
@@ -1327,6 +1330,16 @@
     sitePagesEl.hidden = true
     showMoreBtn.hidden = true
     resultsContainer.innerHTML = ''
+  }
+
+  /** The heading and footer link for the URL, as /search-filter and /search-options become /search once a search runs there */
+  function syncPage() {
+    const onSearch = /\/search$/.test(window.location.pathname)
+    heading.textContent = onSearch ? 'Search' : pageHeading
+    const url = new URL(scRedirectLink.href)
+    url.pathname = onSearch ? pagePath.replace(/[^/]*$/, 'search') : pagePath
+    url.search = ''
+    scRedirectLink.href = url.toString()
   }
 
   // Handle initial page load
@@ -1348,6 +1361,7 @@
     url.pathname = '/search'
     url.searchParams.set('query', query)
     history.pushState({}, '', url)
+    syncPage()
 
     await searchFor(query)
   })
@@ -1358,6 +1372,7 @@
     if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
     e.preventDefault()
     history.pushState({}, '', link.href)
+    syncPage()
     infoEl.open = false
     await searchFor(new URL(link.href).searchParams.get('query'))
   })
@@ -1424,6 +1439,7 @@
 
   // Handle back/forward navigation
   window.addEventListener('popstate', async () => {
+    syncPage()
     const params = new URLSearchParams(window.location.search)
     const query = params.get('query')
     const boxes = history.state?.boxes
