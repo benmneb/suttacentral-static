@@ -20,6 +20,8 @@ import { PALI_ENDINGS } from './paliEndings.js'
 // A Pāli word in root text: letters, with soft hyphens, syllable breaks and a quote's clitic (ie vā’ti) inside
 const WORD = /[\p{L}\p{M}\u00ad\u2027]+(?:[’'”][\p{L}\p{M}\u00ad\u2027]+)*/gu
 const TAG_OR_ENTITY = /(<[^>]*>|&#?\w+;)/
+// DPD's deconstructor note for a form that's another word's, ie "variant reading of <i>akusaloti</i>" in /snp4.12/en/sujato
+const VARIANT_OF = /(?:variant reading|incorrect spelling) of <i>([^<\s]+)/
 
 // Only these of the dictionaries' markup, as the answer goes in a popover
 const KEPT_TAGS = /^<\/?(b|i|br|sup)\b/i
@@ -284,8 +286,7 @@ export function loadLookup() {
     ([dictionaries, words]) => {
       const dicts = dictionariesOf(dictionaries, words)
 
-      function answerOf(form) {
-        if (answers.has(form)) return answers.get(form)
+      function matchesOf(form) {
         let matches = []
         if (dicts.dpd.size) {
           matches = lookupDpd(form, dicts)
@@ -295,7 +296,20 @@ export function loadLookup() {
           if (!matches.length) matches = lookupCompound(form, dicts.dpd)
           if (!matches.length) matches = lookupCompound(form, dicts.ncped)
         }
-        const answer = matches.map(match => serialise(match, words))
+        return matches.map(match => serialise(match, words))
+      }
+
+      function answerOf(form) {
+        if (answers.has(form)) return answers.get(form)
+        const answer = matchesOf(form)
+        for (const { m } of [...answer]) {
+          const [, target] = m?.match(VARIANT_OF) ?? []
+          if (!target) continue
+          for (const match of matchesOf(target)) {
+            if (match.d && !answer.some(({ b }) => b === match.b))
+              answer.push(match)
+          }
+        }
         answers.set(form, answer)
         return answer
       }
