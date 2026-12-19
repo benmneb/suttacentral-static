@@ -287,7 +287,7 @@
           : ''
         dd += match.d
           ? `<ol class="definition">${match.d.map(d => `<li>${d}</li>`).join('')}</ol>`
-          : escape(match.m ?? '?')
+          : (match.m ?? '?')
         if (match.x)
           dd += `<ul class="xr">${match.x.map(x => `<li>See: <span lang="pi" translate="no">${escape(x)}</span></li>`).join('')}</ul>`
         return `<dl>${dt}<dd>${dd}</dd></dl>`

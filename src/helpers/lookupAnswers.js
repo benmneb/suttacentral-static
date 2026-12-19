@@ -7,7 +7,7 @@
  * server per tap.
  *
  * Each answer is a list of matches, `{ b: base, d: [definitions], g: grammar, x: [cross-references],
- * m: meaning, p: 1, h: headword }`: `p` where the base has a /define page, and `h` the first headword of its
+ * m: meaning, as HTML, p: 1, h: headword }`: `p` where the base has a /define page, and `h` the first headword of its
  * definitions that has one, where that's another word.
  *
  * Lives here, not in `data/`, as every file in there becomes global data.
@@ -174,7 +174,7 @@ function lookupDpd(word, { dpd, i2h, deconstructor }) {
   if (split !== undefined) {
     const first = split.split('+')[0].trim()
     if (!headwords.includes(first)) headwords.push(first)
-    matches.push({ base: word, meaning: scSpelling(split) })
+    matches.push({ base: word, meaning: scSpelling(reduceHtml(split)) })
   }
   for (const headword of headwords) {
     const base = scSpelling(headword)
