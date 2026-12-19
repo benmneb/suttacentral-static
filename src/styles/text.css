@@ -2741,7 +2741,8 @@ aside:has(#definer:checked) ~ main .segment > :is(.translation, .root) {
 #voice-select,
 #rate,
 #pitch {
-  flex: 1;
+  /* Not flex: 1, whose 0% basis Firefox 115 takes as their width when sizing the menu to its content */
+  flex: auto;
   min-width: 0;
 }
 
