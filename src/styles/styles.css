@@ -1116,7 +1116,8 @@ main {
       color: var(--background-color);
 
       &:hover {
-        color: unset;
+        background-color: var(--bg-soft);
+        color: var(--primary-color);
       }
 
       @media (forced-colors: active) {
