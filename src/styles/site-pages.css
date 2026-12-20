@@ -867,15 +867,23 @@
 
   /* Without popovers, a place opens while its button has focus, pinned to the foot of the map */
   @supports not selector(:popover-open) {
-    .map-place:target,
-    .map-places > button:focus + .map-place,
-    .map-place:is(:hover, :focus-within) {
+    /* Hidden a moment late, not by display, as Chrome drops a Tab to its link once the button's blur hides it */
+    .map-place {
       display: block;
       position: absolute;
       inset: auto 0.5rem 0.5rem;
       width: fit-content;
       margin: 0 auto;
       z-index: 1;
+      visibility: hidden;
+      transition: visibility 0s 0.1s;
+    }
+
+    .map-place:target,
+    .map-places > button:focus + .map-place,
+    .map-place:is(:hover, :focus-within) {
+      visibility: visible;
+      transition-delay: 0s;
     }
 
     .map-places > button:focus + .map-place,
@@ -898,8 +906,9 @@
       scale: 1.3;
     }
 
-    .map-places:has(> button:focus) > .map-place:target:not(:focus-within) {
-      display: none;
+    .map-places:has(> button:focus, > .map-place:focus-within)
+      > .map-place:target:not(:focus-within) {
+      visibility: hidden;
     }
   }
 
