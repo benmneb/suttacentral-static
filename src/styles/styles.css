@@ -663,8 +663,7 @@ body {
       anchor-name: --site-pages-button;
     }
 
-    > div > .icon-button,
-    > div > noscript > .icon-button {
+    > div .icon-button {
       margin-block: -0.3125rem;
     }
 
