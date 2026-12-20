@@ -74,7 +74,7 @@ You need a `.env` file with these: (any missing vars will just skip that provide
    ONLY_UIDS=mn1,dn33 pnpm build:zim   # just those texts' pages, for a quick test
    ```
 
-   - Its dependencies are in `zim/`, installed by this command rather than `pnpm i`
+   - Its own dependencies are in `zim/`, installed by this command rather than `pnpm i`, but rebuilding search needs the site's too (`pnpm i`)
 
    **Or, just deploy** (without creating a release):
 
@@ -222,7 +222,11 @@ App builds run in parallel with the main release workflow. The release is create
 
 CI generates the Android project (`tauri/gen/android`) on each build with `tauri android init`, copies in the app icons and `tauri/android/MainActivity.kt`, builds it with the Tauri CLI, then signs the APK. Generating it in CI means no Android SDK is needed locally, and using the CLI rather than tauri-action leaves room for the steps between. Each ABI is a separate APK as the whole site is embedded per ABI, so a universal APK would be several times larger. The `versionCode` is the workflow run number, so every release installs over the previous one as an update
 
-**Kiwix ZIM:** `zim/build.js` writes `_site` into a ZIM without changing it, so the web and app builds stay as they are. It fails if a link that works on the web doesn't in the ZIM, or if a site script or Pagefind update adds a URL its rewriting doesn't cover. Some readers can't run everything, so the ZIM hides what can't work there:
+**Kiwix ZIM:** `zim/build.js` writes `_site` into a ZIM without changing it, so the web and app builds stay as they are. It fails if a link that works on the web doesn't in the ZIM, or if a site script or Pagefind update adds a URL its rewriting doesn't cover.
+
+So that Kiwix can list it, the ZIM leaves out the texts SuttaCentral has only by permission, under "all rights reserved", or with no licence stated, and images credited to others with no licence (`zim/licences.js`). Anything under a public licence that lets it be shared stays, non-commercial and no-derivatives ones included, as do the root texts, which /licensing has as public domain, and the dictionaries. Links to what it leaves out open on suttacentral.net, and its search is rebuilt without them. The build log lists what it left out, with a warning for a root text that mentions permission or an image no one has checked yet.
+
+Some readers can't run everything, so the ZIM hides what can't work there:
 
 - **Listen** shows only where the reader has the Web Speech API, so not in Kiwix for Android or Kiwix Desktop
 - **Search, word lookup and simplified Chinese** need to fetch files, which Kiwix Desktop 2.5.1 and older can't, so they're hidden there, and its own full-text search (in every ZIM) stands in

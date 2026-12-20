@@ -8,6 +8,7 @@
  * `/index.html`, and every root-absolute URL becomes relative to the page.
  */
 import { posix } from 'path'
+import { isDroppedImage } from './licences.js'
 
 // Paths
 
@@ -65,15 +66,92 @@ const EXTERNAL_SCRIPT = /<script[^>]*\ssrc="https?:\/\/[^"]*"[^>]*><\/script>/g
 
 const SEARCH_NOTICE =
   '<p class="zim-notice">Site search can’t run in this reader, but Kiwix’s own search can find any text here.</p>'
+const LICENSING_NOTICE =
+  '<p>This offline ZIM copy leaves out the texts SuttaCentral publishes only by permission of their translators or publishers. Their links open on SuttaCentral.net.</p>'
+
+const SC_ORIGIN = 'https://suttacentral.net'
+const LINK = /<a\b[^>]*>/g
+const FIGURE = /<figure\b[^>]*>|<span class="illustration"[^>]*>/g
+
+/** A root-absolute URL's path as a ZIM path, ie "mn1/en/sujato" for "/mn1/en/sujato/#1.1" */
+function pathOf(url) {
+  return url.match(/^\/([^?#]*)/)[1].replace(/\/$/, '') || 'index.html'
+}
+
+/**
+ * Links to pages the ZIM leaves out, pointed at the same page on SuttaCentral.net
+ * @param {Set<string>} dropped - their ZIM paths
+ */
+export function linkDropped(html, dropped) {
+  if (!dropped.size) return html
+  return html.replace(LINK, tag => {
+    const href = tag.match(/\shref="(\/(?!\/)[^"]*)"/)?.[1]
+    if (!href || !dropped.has(decodePath(pathOf(href)))) return tag
+    const rel = tag.match(/\srel="([^"]*)"/)?.[1]
+    const withHref = tag.replace(
+      ` href="${href}"`,
+      ` href="${SC_ORIGIN}${href}"`
+    )
+    return rel === undefined
+      ? withHref.replace(/^<a\b/, '<a rel="external"')
+      : rel.split(/\s+/).includes('external')
+        ? withHref
+        : withHref.replace(` rel="${rel}"`, ` rel="${rel} external"`)
+  })
+}
+
+function decodePath(path) {
+  try {
+    return decodeURIComponent(path)
+  } catch {
+    return path
+  }
+}
+
+/** Where the element opening at `start` ends, counting the ones of its name inside it */
+function elementEnd(html, start, name) {
+  const tags = new RegExp(`<(/?)${name}\\b[^>]*>`, 'g')
+  tags.lastIndex = start
+  let depth = 0
+  for (let tag; (tag = tags.exec(html)); ) {
+    depth += tag[1] ? -1 : 1
+    if (depth === 0) return tags.lastIndex
+  }
+  return -1
+}
+
+/** Figures and illustrations without the images the ZIM leaves out */
+export function dropFigures(html) {
+  let out = ''
+  let from = 0
+  for (const { 0: open, index } of html.matchAll(FIGURE)) {
+    if (index < from) continue
+    const end = elementEnd(
+      html,
+      index,
+      open.startsWith('<figure') ? 'figure' : 'span'
+    )
+    if (end < 0) continue
+    const sources = html
+      .slice(index, end)
+      .matchAll(/<img\b[^>]*\ssrc="\/([^"]*)"/g)
+    if ([...sources].some(([, src]) => isDroppedImage(src))) {
+      out += html.slice(from, index)
+      from = end
+    }
+  }
+  return out + html.slice(from)
+}
 
 /**
  * A page's HTML for the ZIM, with the ZIM's script before the site's and its
  * stylesheet after the site's
  * @param {string} html
  * @param {string} entry - its ZIM path
+ * @param {Set<string>} [dropped] - the ZIM paths of pages it leaves out, whose links go to SuttaCentral.net
  * @returns {{ html: string, links: { original: string, rewritten: string }[] }}
  */
-export function rewriteHtml(html, entry) {
+export function rewriteHtml(html, entry, dropped = new Set()) {
   const links = []
   const relative = url => {
     const rewritten = relativeUrl(entry, url)
@@ -84,13 +162,16 @@ export function rewriteHtml(html, entry) {
     relativeUrl(entry, `/${path}`)
   )
 
-  let out = html
+  let out = dropFigures(linkDropped(html, dropped))
     .replace(ROOT_ABSOLUTE_ATTR, (_, attr, url) => `${attr}="${relative(url)}"`)
     .replace(EXTERNAL_SCRIPT, '')
     .replace('<meta charset="utf-8">', `$&<script src="${script}"></script>`)
     .replace('</head>', `<link rel="stylesheet" href="${stylesheet}">$&`)
   if (['search', 'search-filter', 'search-options'].includes(entry)) {
     out = out.replace(/<h1>[^<]*<\/h1>/, `$&${SEARCH_NOTICE}`)
+  }
+  if (entry === 'licensing') {
+    out = out.replace(/<h1>[^<]*<\/h1>/, `$&${LICENSING_NOTICE}`)
   }
   return { html: out, links }
 }

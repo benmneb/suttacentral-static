@@ -9,6 +9,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { describe, it } from 'node:test'
 import { minifyHtmlCode } from '../src/helpers/minifyAssets.js'
+import { imageStem, isDroppedImage, keepText } from '../zim/licences.js'
 import {
   entryPath,
   patchPagefind,
@@ -16,6 +17,7 @@ import {
   rewriteHtml,
   rewriteScript,
 } from '../zim/rewrite.js'
+import { isSearchOutput } from '../zim/search.js'
 
 describe('ZIM paths', () => {
   it('stores pages at their web URL', () => {
@@ -218,5 +220,166 @@ describe('ZIM scripts', () => {
 
   it('stop the build when Pagefind changes', () => {
     assert.throws(() => patchPagefind('fullUrl(url){return url}', 'p.js'))
+  })
+})
+
+describe('ZIM licences', () => {
+  const translation = (info, extra = '') =>
+    `<script type="application/ld+json">{"translationOfWork":{}${extra}}</script><main></main><article id="info" popover><p>${info}</p></article>`
+  const root = info =>
+    `<script type="application/ld+json">{"exampleOfWork":{}}</script><article id="info" popover><p>${info}</p></article>`
+
+  it('keep a text with a licence in its data', () => {
+    const html = translation(
+      '',
+      ',"license":"http://creativecommons.org/licenses/by-nc/3.0/"'
+    )
+    assert.equal(keepText('en/horner', html).keep, true)
+  })
+
+  it('keep a text that states its licence or that it’s public domain', () => {
+    for (const info of [
+      'These translations are in the public domain.',
+      'Released under Creative Commons Attribution-NonCommercial 3.0.',
+      'For free distribution only, as a gift of Dhamma.',
+      'Terms of use: You may copy, reformat, reprint, republish, and redistribute this work',
+    ]) {
+      assert.equal(keepText('en/x', translation(info)).keep, true, info)
+    }
+  })
+
+  it('keep a segmented translation, as bilara-data is CC0', () => {
+    const html = translation('').replace(
+      '<main></main>',
+      '<span class="segment"></span>'
+    )
+    assert.equal(keepText('en/sujato', html).keep, true)
+  })
+
+  it('leave out a translation only here by permission or with no licence', () => {
+    for (const info of [
+      'Used with kind permission of the translator.',
+      '© 2005 Buddha’s Light Publishing. All rights reserved.',
+      'Translated by Bhikkhu Anālayo. Originally published in a journal.',
+    ]) {
+      assert.equal(keepText('en/x', translation(info)).keep, false, info)
+    }
+  })
+
+  it('keep an old translation that’s public domain by age', () => {
+    assert.equal(keepText('en/beal', translation('Published 1878.')).keep, true)
+  })
+
+  it('keep root texts, as /licensing has them public domain', () => {
+    assert.deepEqual(keepText('san/roth', root('Edited by Gustav Roth.')), {
+      keep: true,
+    })
+  })
+
+  it('leave out a root text only here by permission', () => {
+    assert.equal(
+      keepText('pra/pts', root('Reproduced with consent.')).keep,
+      false
+    )
+  })
+
+  it('warn of a root text that mentions permission', () => {
+    const { keep, warning } = keepText('san/x', root('Used by permission.'))
+    assert.equal(keep, true)
+    assert.match(warning, /PERMISSION_ROOTS/)
+  })
+
+  it('name images before their hash', () => {
+    assert.equal(imageStem('images/site-pages/dn20-Uwo6591X4G.avif'), 'dn20')
+    assert.equal(
+      imageStem('images/site-pages/pli-tv-vi-book-3IuxuSU-_Z.avif'),
+      'pli-tv-vi-book'
+    )
+    assert.equal(imageStem('images/favicon-32x32.png'), 'favicon-32x32')
+    assert.equal(
+      isDroppedImage(
+        'images/site-pages/pirivena-monks-walking-Pv_wKHMBXJ.avif'
+      ),
+      true
+    )
+    assert.equal(
+      isDroppedImage('images/site-pages/dn20-Uwo6591X4G.avif'),
+      false
+    )
+  })
+})
+
+describe('ZIM pages left out', () => {
+  const dropped = new Set(['sa139/en/analayo', 'an-introduction-bodhi'])
+  const page = links =>
+    layout.replace('<body></body>', `<body><h1>Licensing</h1>${links}</body>`)
+
+  it('link to SuttaCentral.net instead', () => {
+    const { html, links } = rewriteHtml(
+      page(
+        '<a href="/sa139/en/analayo" hreflang="en">A</a><a id="next" href="/sa139/en/analayo/#1.1" rel="next">B</a><a href="/an-introduction-bodhi" rel="external">C</a><a href="/sa139/en/patton">D</a>'
+      ),
+      'sa139',
+      dropped
+    )
+    assert.match(
+      html,
+      /<a rel="external" href="https:\/\/suttacentral\.net\/sa139\/en\/analayo" hreflang="en">/
+    )
+    assert.match(
+      html,
+      /href="https:\/\/suttacentral\.net\/sa139\/en\/analayo\/#1\.1" rel="next external"/
+    )
+    assert.match(
+      html,
+      /href="https:\/\/suttacentral\.net\/an-introduction-bodhi" rel="external"/
+    )
+    assert.match(html, /href="sa139\/en\/patton"/)
+    assert.deepEqual(
+      links
+        .map(({ original }) => original)
+        .filter(url => url.includes('sa139')),
+      ['/sa139/en/patton']
+    )
+  })
+
+  it('drop the figures of images it leaves out', () => {
+    const { html } = rewriteHtml(
+      page(
+        '<figure><img src="/images/site-pages/pirivena-monks-walking-Pv_wKHMBXJ.avif" alt=""><figcaption>Photo by <span>X</span></figcaption></figure><p>Kept</p><figure><img src="/images/site-pages/dn20-Uwo6591X4G.avif" alt=""></figure><span class="segment"><span class="illustration" role="figure"><img src="/images/illustrations/birchbark_w400-bra02BfeG0.avif" alt=""> <span class="caption">Y</span> </span></span>'
+      ),
+      'pirivena-project'
+    )
+    assert.doesNotMatch(html, /pirivena-monks|birchbark|Photo by|illustration/)
+    assert.match(
+      html,
+      /<p>Kept<\/p><figure><img src="images\/site-pages\/dn20-Uwo6591X4G\.avif" alt=""><\/figure><span class="segment"><\/span>/
+    )
+  })
+
+  it('say so on the licensing page', () => {
+    const { html } = rewriteHtml(page(''), 'licensing')
+    assert.match(html, /<h1>Licensing<\/h1><p>This offline ZIM copy leaves out/)
+  })
+
+  it('take the search files from the ZIM’s own build', () => {
+    for (const file of [
+      'pagefind/pagefind-entry.json',
+      'pagefind-notes/fragment/a.pf_fragment',
+      'search/refs/0.json',
+      'search/texts/index.json',
+      'search/collections.json',
+      'search/hant.json',
+      'hans.json',
+    ]) {
+      assert.equal(isSearchOutput(file), true, file)
+    }
+    for (const file of [
+      'search/index.html',
+      'search-filter/index.html',
+      'mn1/index.html',
+    ]) {
+      assert.equal(isSearchOutput(file), false, file)
+    }
   })
 })

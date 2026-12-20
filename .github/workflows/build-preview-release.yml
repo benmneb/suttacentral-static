@@ -514,6 +514,10 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
 
+      # The ZIM rebuilds search without the texts it leaves out
+      - name: Install dependencies
+        run: pnpm install
+
       - name: Build ZIM
         run: pnpm build:zim "$VERSION" ".dist/scx_archive-$VERSION.zim"
 

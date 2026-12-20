@@ -23,7 +23,8 @@
  * `pagefind-<letters>` bundle for good, by Pagefind's file names, so a bundle named otherwise, or a
  * new Pagefind version that renames them, gets the default caching instead.
  *
- * Run by `pnpm build:search`, after the main index.
+ * Run by `pnpm build:search`, after the main index. The ZIM runs it too, with `SEARCH_SITE_DIR` and
+ * `SEARCH_OUT_DIR` for where to read and write, and `SEARCH_SKIP` for a JSON file of the pages to leave out.
  *
  * @module searchExtras
  */
@@ -44,7 +45,13 @@ import {
   sitePageRoots,
 } from '../src/helpers/sitePages.js'
 
-const SITE_DIR = '_site'
+const SITE_DIR = process.env.SEARCH_SITE_DIR ?? '_site'
+const OUT_DIR = process.env.SEARCH_OUT_DIR ?? SITE_DIR
+const skipped = new Set(
+  process.env.SEARCH_SKIP
+    ? JSON.parse(await fs.readFile(process.env.SEARCH_SKIP, 'utf8'))
+    : []
+)
 const SITE_TITLE = siteMetaData().title
 const READ_CONCURRENCY = 64
 
@@ -77,7 +84,7 @@ async function candidatePages() {
       }
     }
   }
-  return pages
+  return pages.filter(page => !skipped.has(page))
 }
 
 /**
@@ -261,7 +268,7 @@ async function writeCollections() {
     texts: [...allTextIds].filter(id => collectionChildren.has(id)),
   }
   await fs.writeFile(
-    path.join(SITE_DIR, 'search', 'collections.json'),
+    path.join(OUT_DIR, 'search', 'collections.json'),
     JSON.stringify(collections)
   )
   console.log(
@@ -327,7 +334,7 @@ async function writeTraditional() {
     }
   }
   await fs.writeFile(
-    path.join(SITE_DIR, 'search', 'hant.json'),
+    path.join(OUT_DIR, 'search', 'hant.json'),
     JSON.stringify(traditional)
   )
   console.log(
@@ -347,7 +354,7 @@ async function writeSimplified() {
   }
   const phrases = Object.fromEntries(hansPhrases)
   await fs.writeFile(
-    path.join(SITE_DIR, 'hans.json'),
+    path.join(OUT_DIR, 'hans.json'),
     JSON.stringify({ chars, phrases })
   )
   console.log(
@@ -411,13 +418,13 @@ async function writeShards(dir, entries) {
  */
 async function writeReferences() {
   await writeShards(
-    path.join(SITE_DIR, 'search', 'refs'),
+    path.join(OUT_DIR, 'search', 'refs'),
     [...references].map(([key, { id, pages }]) => [
       key,
       [...(id === key ? [] : [id]), ...referencePages(pages)],
     ])
   )
-  await writeShards(path.join(SITE_DIR, 'search', 'texts'), [...referenceTexts])
+  await writeShards(path.join(OUT_DIR, 'search', 'texts'), [...referenceTexts])
 }
 
 /** The site pages, but not /define's words, which /search answers on its own */
@@ -430,7 +437,7 @@ async function sitePageFiles() {
         .map(file => path.join(root, file))
     )
   )
-  return files.flat()
+  return files.flat().filter(file => !skipped.has(file))
 }
 
 /** The authors /search can filter by, as uid → name, from its Author checkboxes */
@@ -540,7 +547,7 @@ function sitePage(file, html, sharedTitle) {
  */
 const bundles = {
   titles: {
-    outputPath: path.join(SITE_DIR, 'pagefind-titles'),
+    outputPath: path.join(OUT_DIR, 'pagefind-titles'),
     records: page => [
       {
         url: page.url,
@@ -559,16 +566,16 @@ const bundles = {
     ],
   },
   notes: {
-    outputPath: path.join(SITE_DIR, 'pagefind-notes'),
+    outputPath: path.join(OUT_DIR, 'pagefind-notes'),
     records: notes,
     filterValues: true,
   },
   chinese: {
-    outputPath: path.join(SITE_DIR, 'pagefind-chinese'),
+    outputPath: path.join(OUT_DIR, 'pagefind-chinese'),
     records: chinese,
   },
   site: {
-    outputPath: path.join(SITE_DIR, 'pagefind-site'),
+    outputPath: path.join(OUT_DIR, 'pagefind-site'),
     filterValues: true,
     // Not pagefind.yml's exclusions, which would drop the site pages' sutta references (.ref). The guides'
     // contents only repeat their headings, and the map's labels are today's towns
@@ -687,8 +694,10 @@ await writeCollections()
 await writeTraditional()
 await writeSimplified()
 
-recordStat('searchExtras', {
-  ...counts,
-  references: references.size,
-  seconds: (Date.now() - start) / 1000,
-})
+if (OUT_DIR === SITE_DIR) {
+  recordStat('searchExtras', {
+    ...counts,
+    references: references.size,
+    seconds: (Date.now() - start) / 1000,
+  })
+}

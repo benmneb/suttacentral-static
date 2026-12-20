@@ -12,6 +12,9 @@
  *
  * Reuses a ZIM that already exists at `zimPath`. One that fails the checks at
  * the end is left beside it, ending `.unchecked.zim`.
+ *
+ * Leaves out what Kiwix can't list (`licences.js`), with search rebuilt without it
+ * (`search.js`) in `zim-search` beside the ZIM, which goes once the ZIM is done.
  */
 import { Archive, Blob, Creator, FileItem, StringItem } from '@openzim/libzim'
 import {
@@ -20,6 +23,7 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
+  rmSync,
   statSync,
 } from 'fs'
 import { availableParallelism } from 'os'
@@ -27,6 +31,7 @@ import { dirname, extname, join, relative } from 'path'
 import sharp from 'sharp'
 import { fileURLToPath, pathToFileURL } from 'url'
 import siteMetaData from '../src/data/_siteMetaData.js'
+import { droppedPages, isDroppedImage } from './licences.js'
 import {
   entryPath,
   isPage,
@@ -35,6 +40,7 @@ import {
   rewriteScript,
   ZIM_FILES,
 } from './rewrite.js'
+import { buildSearch, isSearchOutput } from './search.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
@@ -178,8 +184,43 @@ export async function createZim(version, zimPath, siteDir = '_site') {
   const files = siteFiles(siteDir)
   const fileSet = new Set(files)
   const uncheckedPath = zimPath.replace(/\.zim$/, '') + '.unchecked.zim'
+  const searchDir = join(dirname(zimPath), 'zim-search')
   const started = Date.now()
   mkdirSync(dirname(zimPath), { recursive: true })
+
+  console.log('Checking licences...')
+  const dropped = droppedPages(siteDir, files)
+  for (const warning of dropped.warnings) console.warn(`Warning: ${warning}`)
+  const total = [...dropped.counts.values()].reduce((a, b) => a + b, 0)
+  console.log(
+    `Leaving out ${total} texts and ${dropped.pages.size - total} other pages:`
+  )
+  for (const [key, count] of [...dropped.counts].sort((a, b) => b[1] - a[1])) {
+    console.log(`  ${count} ${key}`)
+  }
+
+  const included = file => {
+    const entry = entryPath(file)
+    return (
+      !!entry &&
+      !dropped.pages.has(entry) &&
+      (!only ||
+        ALWAYS.includes(entry) ||
+        only.some(uid => entry === uid || entry.startsWith(`${uid}/`)))
+    )
+  }
+  const pages = files.filter(isPage)
+  console.log('Building search...')
+  await buildSearch(
+    siteDir,
+    searchDir,
+    pages.filter(included),
+    pages.filter(file => !included(file))
+  )
+  const sources = [
+    ...files.filter(file => !isSearchOutput(file)).map(file => [file, siteDir]),
+    ...siteFiles(searchDir).map(file => [file, searchDir]),
+  ]
 
   const creator = new Creator()
     .configIndexing(true, 'eng')
@@ -191,23 +232,23 @@ export async function createZim(version, zimPath, siteDir = '_site') {
   const skipped = new Set()
   let added = 0
 
-  console.log(`Creating ZIM from ${siteDir} (${files.length} files)...`)
-  for (const file of files) {
+  console.log(`Creating ZIM from ${siteDir} (${sources.length} files)...`)
+  for (const [file, dir] of sources) {
     const entry = entryPath(file)
-    if (!entry) continue
+    if (!entry || isDroppedImage(file)) continue
     const ext = extname(file).slice(1)
-    const source = join(siteDir, file)
+    const source = join(dir, file)
 
     if (isPage(file)) {
-      if (
-        only &&
-        !ALWAYS.includes(entry) &&
-        !only.some(uid => entry === uid || entry.startsWith(`${uid}/`))
-      ) {
-        skipped.add(entry)
+      if (!included(file)) {
+        if (!dropped.pages.has(entry)) skipped.add(entry)
         continue
       }
-      const { html, links } = rewriteHtml(readFileSync(source, 'utf8'), entry)
+      const { html, links } = rewriteHtml(
+        readFileSync(source, 'utf8'),
+        entry,
+        dropped.pages
+      )
       for (const { original, rewritten } of links) {
         if (!onWeb(fileSet, original)) {
           if (!isAsset(original)) continue
@@ -282,7 +323,7 @@ export async function createZim(version, zimPath, siteDir = '_site') {
   )
   creator.addMetadata(
     'LongDescription',
-    `A complete offline copy of ${meta.origin}, version ${version}. It has every sutta, vinaya and abhidhamma text in its root language, all English translations, notes, parallels and search. The texts are from SuttaCentral (https://suttacentral.net), as they were on the build date.`
+    `An offline copy of ${meta.origin}, version ${version}. It has the sutta, vinaya and abhidhamma texts in their root languages and English translations whose licences let them be shared, with notes, parallels and search. The texts are from SuttaCentral (https://suttacentral.net), as they were on the build date, and its links to the texts it leaves out go there.`
   )
   creator.addMetadata('Language', LANGUAGES)
   creator.addMetadata('Creator', 'SuttaCentral')
@@ -291,7 +332,7 @@ export async function createZim(version, zimPath, siteDir = '_site') {
   creator.addMetadata('Source', meta.origin)
   creator.addMetadata(
     'License',
-    'CC0 1.0 for SuttaCentral’s own texts and translations; others as each one states'
+    'Public domain and CC0 1.0 for SuttaCentral’s own texts and translations; others under CC BY-SA, CC BY-NC, CC BY-NC-SA, CC BY-NC-ND or free distribution terms, as each one states'
   )
   creator.addMetadata('Tags', 'buddhism;suttas;pali;_ftindex:yes;_pictures:yes')
   const { name } = JSON.parse(readFileSync(join(here, '../package.json')))
@@ -311,6 +352,7 @@ export async function createZim(version, zimPath, siteDir = '_site') {
     process.exit(1)
   }
   renameSync(uncheckedPath, zimPath)
+  rmSync(searchDir, { recursive: true })
 
   const minutes = Math.round((Date.now() - started) / 60000)
   console.log(`ZIM created: ${zimPath} (${minutes} min)`)

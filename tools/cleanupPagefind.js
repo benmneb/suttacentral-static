@@ -5,7 +5,7 @@
  * extra ones `searchExtras.js` writes. SCX uses a custom search UI and only import the core
  * pagefind.js, so the default UI CSS/JS files are not needed and can be safely deleted.
  * Then patches each bundle's search so one with only filters (ie `in:mn10` alone) doesn't load
- * every index chunk.
+ * every index chunk. `PAGEFIND_DIR` points it at bundles outside `_site`, ie the ZIM's.
  *
  * @module cleanupPagefind
  */
@@ -22,12 +22,11 @@ const uiFiles = [
   'pagefind-highlight.js',
 ]
 
-const bundles = (await readdir('_site')).filter(dir =>
-  dir.startsWith('pagefind')
-)
+const site = process.env.PAGEFIND_DIR ?? '_site'
+const bundles = (await readdir(site)).filter(dir => dir.startsWith('pagefind'))
 
 for (const file of bundles.flatMap(dir =>
-  uiFiles.map(name => `_site/${dir}/${name}`)
+  uiFiles.map(name => `${site}/${dir}/${name}`)
 )) {
   try {
     await unlink(file)
@@ -44,7 +43,7 @@ for (const file of bundles.flatMap(dir =>
 const CHUNKS_CALL = 'this.backend.request_indexes(ptr,term)'
 const PATCHED_CALL = `(filter_only?"[]":${CHUNKS_CALL})`
 for (const file of bundles.flatMap(dir =>
-  ['pagefind.js', 'pagefind-worker.js'].map(name => `_site/${dir}/${name}`)
+  ['pagefind.js', 'pagefind-worker.js'].map(name => `${site}/${dir}/${name}`)
 )) {
   const js = await readFile(file, 'utf8')
   if (js.includes(PATCHED_CALL)) continue
