@@ -12,6 +12,7 @@
 
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { writeMapMasks } from './mapNoSvg.js'
 import { writeHashedAsset } from './minifyAssets.js'
 import { outputDir } from './outputDir.js'
 
@@ -19,7 +20,8 @@ import { outputDir } from './outputDir.js'
 const LINE = 'vector-effect: non-scaling-stroke'
 
 /** Writes the files from `mapPlaces.js`'s `mapData()`, or nothing where the base map couldn't be made */
-export async function writeMiniMap({ base, symbols, layers, places }) {
+export async function writeMiniMap(map) {
+  const { base, symbols, layers, places } = map
   if (!base) return
   const shapes = layers.flatMap(layer =>
     layer.places.filter(place => place.shape?.d)
@@ -52,4 +54,5 @@ export async function writeMiniMap({ base, symbols, layers, places }) {
   writeHashedAsset(dir, '/map', 'base.svg', svg)
   await fs.writeFile(path.join(dir, 'places.json'), JSON.stringify(placesJson))
   console.log(`🗺️  Wrote the mini maps' base, with ${shapes.length} outlines`)
+  await writeMapMasks(map)
 }

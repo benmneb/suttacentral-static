@@ -8,6 +8,7 @@ import { iconHtml } from './src/helpers/icons.js'
 import { localImage } from './src/helpers/images.js'
 import { loadLookup } from './src/helpers/lookupAnswers.js'
 import { writeLookupShards } from './src/helpers/lookupShards.js'
+import { mapNoSvgCss, miniMapNoSvgCss } from './src/helpers/mapNoSvg.js'
 import { mapData } from './src/helpers/mapPlaces.js'
 import { writeMiniMap } from './src/helpers/miniMap.js'
 import {
@@ -135,6 +136,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addShortcode('icon', iconHtml)
 
   eleventyConfig.addFilter('asset', assetUrl)
+  eleventyConfig.addFilter('mapNoSvg', mapNoSvgCss)
+  eleventyConfig.addFilter('miniMapNoSvg', miniMapNoSvgCss)
   eleventyConfig.addFilter('t', t)
   eleventyConfig.addFilter('langTag', langTag)
   eleventyConfig.addFilter('defineHref', defineHref)

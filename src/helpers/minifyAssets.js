@@ -123,8 +123,21 @@ export function assetUrl(file) {
  * @param {string} content
  */
 export function writeHashedAsset(destDir, urlDir, file, content) {
-  const checkEarlier = clearDir(destDir, path.extname(file))
-  writeAsset(destDir, urlDir, file, content)
+  writeHashedAssets(destDir, urlDir, [{ file, content }])
+}
+
+/**
+ * Writes files the build made into `destDir` under their hashed names, after removing earlier builds' files
+ * with their extension
+ * @param {string} destDir
+ * @param {string} urlDir - Where `destDir` is served, ie `/map`
+ * @param {{ file: string, content: string | Buffer }[]} files - All with one extension, ie `land.png`
+ */
+export function writeHashedAssets(destDir, urlDir, files) {
+  const checkEarlier = clearDir(destDir, path.extname(files[0].file))
+  for (const { file, content } of files) {
+    writeAsset(destDir, urlDir, file, content)
+  }
   checkEarlier()
 }
 
@@ -132,13 +145,14 @@ export function writeHashedAsset(destDir, urlDir, file, content) {
  * Minifies a stylesheet for the browsers in `BROWSERS`
  * @param {string} file - Its name, for errors
  * @param {string} code
+ * @param {object} [targets] - Other browsers, ie `{}` for no prefixes or fallbacks
  */
-export function minifyCssCode(file, code) {
+export function minifyCssCode(file, code, targets = CSS_TARGETS) {
   return transform({
     filename: file,
     code: Buffer.from(code),
     minify: true,
-    targets: CSS_TARGETS,
+    targets,
   }).code.toString()
 }
 

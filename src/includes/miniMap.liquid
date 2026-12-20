@@ -3,7 +3,7 @@
 {%- endcomment -%}
 {%- assign baseSvg = "base.svg" | asset -%}
 <div class="mini-map">
-  <svg viewBox="{{ place.view }}" aria-hidden="true">
+  <svg viewBox="{{ place.view }}" style="--if-svg: none" aria-hidden="true">
     <use href="{{ baseSvg }}#base" />
     <a href="/map#{{ place.id }}" tabindex="-1">
       {% if place.type == "point" %}

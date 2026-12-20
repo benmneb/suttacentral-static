@@ -20,3 +20,19 @@ export const mapMarkers = {
   temple: `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 36 36"><path fill="#ffc107" stroke="#a16c00" d="M21 9C21 10.1 20.1 11 19 11H5C3.9 11 3 10.1 3 9H1C1 10.9 2.3 12.4 4 12.8V22H10V19C10 17.9 10.9 17 12 17S14 17.9 14 19V22H20V12.9C20.5 12.8 23 11.9 23 9H21M6 8.9V10H18V8.9C18.5 8.8 21 7.9 21 5H19C19 6.1 18.1 7 17 7H7C5.9 7 5 6.1 5 5H3C3 6.9 4.3 8.4 6 8.9M12 1L8.2 6H15.7L12 1Z" /></svg>`,
   grave: `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 36 36"><path fill="#717171" stroke="#a16c00" d="M10,2H14C17.31,2 19,4.69 19,8V18.66C16.88,17.63 15.07,17 12,17C8.93,17 7.12,17.63 5,18.66V8C5,4.69 6.69,2 10,2M8,8V9.5H16V8H8M9,12V13.5H15V12H9M3,22V21.31C5.66,19.62 13.23,15.84 21,21.25V22H3Z" /></svg>`,
 }
+
+/** Each icon as an emoji, for where SVG is off */
+export const markerEmoji = {
+  building: '🏛️',
+  circle: '🟡',
+  death: '💀',
+  dhammacakka: '☸️',
+  grave: '🪦',
+  mountain: '⛰️',
+  pray: '🙏',
+  question: '❓',
+  temple: '🛕',
+  tree: '🌳',
+  walk: '🚶',
+  water: '💧',
+}

@@ -7,7 +7,7 @@ scripts:
   - map.js
 eleventyComputed:
   title: '{{ "map:1" | t | strip_html }}'
-  headStyle: '{% for layer in sitePagesData.map.layers %}{% assign layerIndex = forloop.index %}.interactive-map:has(#map-layer-{{ layerIndex }}:not(:checked)) .layer-{{ layerIndex }}{display:none}{% for place in layer.places %}{% if place.shape.type == "area" or place.shape.type == "line" %}.map-frame:has(#{{ place.id }}:popover-open) .shape-{{ layerIndex }}-{{ forloop.index }}{opacity:1;stroke:var(--primary-color)}{% endif %}{% endfor %}{% endfor %}'
+  headStyle: '{% for layer in sitePagesData.map.layers %}{% assign layerIndex = forloop.index %}.interactive-map:has(#map-layer-{{ layerIndex }}:not(:checked)) .layer-{{ layerIndex }}{display:none}{% for place in layer.places %}{% if place.shape.type == "area" or place.shape.type == "line" %}.map-frame:has(#{{ place.id }}:popover-open) .shape-{{ layerIndex }}-{{ forloop.index }}{opacity:1;stroke:var(--primary-color)}{% endif %}{% endfor %}{% endfor %}{{ sitePagesData.map | mapNoSvg }}'
 ---
 <article>
   <h1>{{ "map:1" | t }}</h1>
@@ -41,6 +41,7 @@ eleventyComputed:
           <svg
             viewBox="{{ map.base.viewBox }}"
             data-extent="{{ map.base.extent }}"
+            style="--if-svg: none"
             aria-hidden="true"
           >
             <use href="{{ baseSvg }}#land" />

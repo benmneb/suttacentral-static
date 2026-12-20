@@ -40,7 +40,7 @@
       <link rel="stylesheet" href="{{ sheet | asset }}">
     {% endfor %}
     <link rel="stylesheet" href="{{ 'print.css' | asset }}" media="print">
-    {% if headStyle %}
+    {% if headStyle != blank %}
       <style>
         {{ headStyle }}
       </style>

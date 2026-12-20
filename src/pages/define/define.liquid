@@ -16,6 +16,7 @@ eleventyComputed:
   title: 'Pāli dictionary results for {{ term.word }}'
   og_tags: '{{ term.scx_og_tags }}'
   json_ld: '{{ term.scx_json_ld }}'
+  headStyle: '{{ term.entries | miniMapNoSvg: sitePagesData.map }}'
 ---
 <hgroup>
   <h1>
