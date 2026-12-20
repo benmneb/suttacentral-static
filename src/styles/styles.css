@@ -1370,6 +1370,12 @@ main {
   }
 }
 
+/* Under the glyphs, as the usual place cuts through the foot of Chinese ones */
+:lang(zh),
+:lang(lzh) {
+  text-underline-position: under;
+}
+
 /* Only real links: legacy texts use bare <a id> anchors (eg in headings)
    that shouldn't look clickable. :where() keeps the specificity of `a`. */
 a:where([href]):not(.button, .skip) {
