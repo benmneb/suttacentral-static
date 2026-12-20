@@ -103,9 +103,9 @@ function countTexts(node) {
   return counts
 }
 
-/** The whole percentage of the texts under a branch with an English translation, at least 1 if any have one */
+/** The whole percentage of the texts in `node` with an English translation, at least 1 if any have one */
 function translatedPercent(node) {
-  if (isText(node) || !node.yellow_brick_road) return
+  if (!node.yellow_brick_road) return
   const { texts, translated } = countTexts(node)
   if (!texts) return
   const percent = Math.floor((translated / texts) * 100)
