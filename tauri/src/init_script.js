@@ -51,8 +51,9 @@
   // always shows the app name via NSWindow.title; NSWindow.tab.title is
   // independent and only visible in the tab strip.
   document.addEventListener('DOMContentLoaded', function () {
-    var title = document.title
+    var title = document.title.replace(/ @ [^@]*$/, '')
     if (title) {
+      document.title = title
       window.__TAURI_INTERNALS__
         .invoke('set_tab_title', { title })
         .catch(function () {})
